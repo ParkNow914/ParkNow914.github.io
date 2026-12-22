@@ -174,11 +174,17 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
     (async () => {
       const { ctx, page } = await figura("?grafico=economia");
       check("3D carrega na primeira interação", await page.evaluate(() => document.documentElement.classList.contains("fig-ready")));
+      // As anotações são SVG por cima do canvas: sem elas a figura perde a leitura.
+      const anotado = (sel) => page.waitForFunction((s) => [...document.querySelectorAll(s)].filter((g) => Number(g.getAttribute("opacity")) > 0.9).length, sel, { timeout: 15000 }).then((h) => h.jsonValue(), () => 0);
+      await page.waitForFunction(() => [...document.querySelectorAll(".fig-overlay > g:has(> .fig-balloon)")].every((g) => Number(g.getAttribute("opacity")) > 0.9), null, { timeout: 15000 }).catch(() => {});
+      const baloes = await anotado(".fig-overlay > g:has(> .fig-balloon)");
+      await page.mouse.move(1080, 400);
+      check("capa com os 9 balões e a lente de detalhe", baloes === 9 && (await anotado(".fig-lente")) === 1, `${baloes} balões`);
       const troca = page.locator(".fig--main .fig__troca");
       await troca.click();
       check("botão troca desenho por peça real", (await troca.textContent()) === "Ver o desenho", await troca.textContent());
       const fig = await ultimoPasso(page);
-      check("montagem chega a OPERANDO no último passo", fig === "running", fig);
+      check("montagem chega a OPERANDO no último passo", fig === "running" && (await anotado(".fig-overlay > g:has(.fig-tag)")) === 1, fig);
       // Parada, a cena não desenha: é a bateria do visitante.
       // Placa emulada demora a assentar: vale o primeiro segundo inteiro sem desenho.
       let gasto = -1;

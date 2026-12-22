@@ -1,5 +1,5 @@
 {
-  "_": "Cérebro Autark: peças em unidades de desenho (y para cima, topo da bancada em y=0). Lido pela cena 3D (Montagem.tsx) e pelo gerador do pôster (scripts/cerebro-poster.mjs). 'explode' é o deslocamento da peça na vista explodida.",
+  "_": "Cérebro Autark: peças em unidades de desenho (y para cima, topo da bancada em y=0). Lido pela cena 3D (pecas.ts) e pelo gerador do pôster (scripts/cerebro-poster.mjs). 'explode' é o deslocamento da peça na vista explodida.",
   "parts": [
     {
       "n": 8,

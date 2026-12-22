@@ -1,7 +1,8 @@
 // Auditoria visual e de GPU: o mesmo roteiro para o "antes" e o "depois".
-//   node scripts/auditoria.mjs <url> <pasta-de-saida> [fotos|gpu|estresse|tudo]
+//   node scripts/auditoria.mjs <url> <pasta-de-saida> [fotos|gpu|movimento|estresse|tudo]
 // fotos    : 6 telas x 5 momentos, erros de console, requests falhos, vazamento lateral
 // gpu      : draw calls, triângulos, texturas e quadros por segundo na GPU real
+// movimento: rolagem contínua pela montagem, regulador sob carga e memória em sessão longa
 // estresse : CPU 4x/6x, rede lenta, movimento reduzido, sem WebGL, contexto perdido
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -234,8 +235,109 @@ async function estresse() {
   await semGL.close();
 }
 
+// Parada, a cena não prova nada: aqui a página rola pela montagem inteira
+// enquanto os quadros são contados.
+const rolarMedindo = (page, ms = 3000) =>
+  page.evaluate(
+    (dur) =>
+      new Promise((res) => {
+        const passos = document.querySelector("[data-steps]").getBoundingClientRect();
+        const de = scrollY + passos.top - innerHeight / 2;
+        const g = window.__gl;
+        const [c0, t0] = [g.calls, g.tris];
+        const ts = [];
+        const ini = performance.now();
+        const loop = (t) => {
+          ts.push(t);
+          const k = (performance.now() - ini) / dur;
+          if (k < 1) {
+            scrollTo({ top: de + passos.height * k, behavior: "instant" });
+            return requestAnimationFrame(loop);
+          }
+          const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b);
+          const n = d.length;
+          res({
+            fps: +(1000 / (d.reduce((a, b) => a + b, 0) / n)).toFixed(1),
+            p95ms: +d[Math.floor(n * 0.95)].toFixed(1),
+            piorMs: +d[n - 1].toFixed(1),
+            chamadas: Math.round((g.calls - c0) / n),
+            triangulos: Math.round((g.tris - t0) / n),
+          });
+        };
+        requestAnimationFrame(loop);
+      }),
+    ms,
+  );
+
+async function movimento() {
+  const b = await gpu();
+  const cel = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
+  const abrir = async (opt, cpu = 1) => {
+    const ctx = await b.newContext(opt);
+    const page = await ctx.newPage();
+    await page.addInitScript(espiaoGL);
+    const cdp = await ctx.newCDPSession(page);
+    await page.goto(URL_, { waitUntil: "load" });
+    await pronto(page);
+    await page.waitForTimeout(800);
+    if (cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
+    return { ctx, page, cdp };
+  };
+  saida.movimento = {};
+  for (const [nome, opt, cpu] of [
+    ["desktop-1440", { viewport: { width: 1440, height: 900 } }, 1],
+    ["ultrawide-2560", { viewport: { width: 2560, height: 1440 } }, 1],
+    ["celular-3x", cel, 1],
+    ["celular-3x-cpu-4x", cel, 4],
+    ["celular-3x-cpu-6x", cel, 6],
+  ]) {
+    const { ctx, page } = await abrir(opt, cpu);
+    saida.movimento[nome] = { ...(await rolarMedindo(page)), nivel: await page.evaluate(() => document.documentElement.dataset.gfx ?? null) };
+    await ctx.close();
+  }
+  // Regulador: a thread fica ocupada 45 ms por quadro, como num aparelho que não aguenta.
+  {
+    const { ctx, page } = await abrir({ viewport: { width: 1440, height: 900 } });
+    const de = await page.evaluate(() => document.documentElement.dataset.gfx ?? null);
+    await page.evaluate(() => {
+      const pesar = () => {
+        const t = performance.now();
+        while (performance.now() - t < 45);
+        requestAnimationFrame(pesar);
+      };
+      requestAnimationFrame(pesar);
+    });
+    await rolarMedindo(page, 6000);
+    saida.regulador = { de, para: await page.evaluate(() => document.documentElement.dataset.gfx ?? null) };
+    await ctx.close();
+  }
+  // Sessão longa: 12 idas e voltas e trocas de largura. Memória e texturas não podem subir.
+  {
+    const { ctx, page, cdp } = await abrir({ viewport: { width: 1440, height: 900 } });
+    const heap = async () => {
+      await cdp.send("HeapProfiler.collectGarbage");
+      const { usedSize } = await cdp.send("Runtime.getHeapUsage");
+      return { mb: +(usedSize / 1048576).toFixed(1), texturas: await page.evaluate(() => window.__gl.tex) };
+    };
+    const ciclo = async (n) => {
+      for (let i = 0; i < n; i++) {
+        await rolarMedindo(page, 500);
+        await page.setViewportSize({ width: i % 2 ? 1440 : 800, height: 900 });
+        await page.waitForTimeout(350);
+      }
+    };
+    await ciclo(4);
+    const antes = await heap();
+    await ciclo(12);
+    saida.memoria = { antes, depois: await heap() };
+    await ctx.close();
+  }
+  await b.close();
+}
+
 if (MODE === "fotos" || MODE === "tudo") await fotos();
 if (MODE === "gpu" || MODE === "tudo") await medirGPU();
+if (MODE === "movimento" || MODE === "tudo") await movimento();
 if (MODE === "estresse" || MODE === "tudo") await estresse();
 writeFileSync(join(OUT, `medidas-${MODE}.json`), JSON.stringify(saida, null, 2));
 console.log(JSON.stringify(saida, null, 1));

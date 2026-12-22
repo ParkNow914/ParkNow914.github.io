@@ -4,6 +4,7 @@
 import { createServer } from "node:http";
 import { createReadStream, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
+import { createGzip } from "node:zlib";
 
 const root = resolve(process.argv[2] || "out");
 const port = Number(process.argv[3] || 3100);
@@ -48,9 +49,13 @@ createServer((req, res) => {
   }
   const hit = [base, join(base, "index.html"), `${base}.html`].find(isFile);
   const file = hit || join(root, "404.html");
-  res.writeHead(hit ? 200 : 404, { "Content-Type": TYPES[extname(file)] || "application/octet-stream" });
+  const tipo = TYPES[extname(file)] || "application/octet-stream";
+  // O Pages entrega texto comprimido: sem isto o Lighthouse local mede uma lentidão que não existe no ar.
+  const gzip = /text|json|javascript|xml|svg/.test(tipo) && /gzip/.test(req.headers["accept-encoding"] || "");
+  res.writeHead(hit ? 200 : 404, { "Content-Type": tipo, Vary: "Accept-Encoding", ...(gzip ? { "Content-Encoding": "gzip" } : {}) });
   // Pasta sem 404.html (capturas, build pela metade): responde vazio em vez de
   // derrubar o servidor com um ENOENT sem dono.
   if (req.method === "HEAD" || !isFile(file)) res.end();
+  else if (gzip) createReadStream(file).pipe(createGzip()).pipe(res);
   else createReadStream(file).pipe(res);
 }).listen(port, () => console.log(`servindo ${root} em http://localhost:${port}/`));

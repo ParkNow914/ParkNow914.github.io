@@ -20,15 +20,19 @@ type Props = {
 // ocupam a janela, porque a peça desliza da capa para a figura fixa sem trocar
 // de cena. Nunca capturam toque nem clique.
 export default function MachineLayer({ nivel, alvo, aoPerder }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const caixa = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const baloes = useRef<(SVGGElement | null)[]>([]);
   const etiqueta = useRef<SVGGElement>(null);
   const lente = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    const c = canvas.current;
-    if (!c || !svg.current) return;
+    if (!caixa.current || !svg.current) return;
+    // Um canvas novo por motor: ao sair, o contexto de vídeo é destruído, e um
+    // canvas não ganha outro.
+    const c = document.createElement("canvas");
+    c.className = "fig-canvas";
+    caixa.current.prepend(c);
     const raiz = document.documentElement;
     machine.reduced = reducedMotion();
 
@@ -82,12 +86,12 @@ export default function MachineLayer({ nivel, alvo, aoPerder }: Props) {
       machine.live = false;
       raiz.classList.remove("fig-ready");
       motor?.destruir();
+      c.remove();
     };
   }, [nivel, aoPerder]);
 
   const camada = (
-    <div className={`fig-layer ${alvo ? "fig-layer--presa" : ""}`} aria-hidden="true">
-      <canvas ref={canvas} className="fig-canvas" />
+    <div className={`fig-layer ${alvo ? "fig-layer--presa" : ""}`} aria-hidden="true" ref={caixa}>
       <svg className="fig-overlay" ref={svg}>
         <g ref={lente} opacity="0" className="fig-lente">
           <circle r="100" />

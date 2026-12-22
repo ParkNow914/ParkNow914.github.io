@@ -22,6 +22,7 @@ import {
   PlaneGeometry,
   PointLight,
   Scene,
+  type ShadowMaterial,
   Vector3,
   WebGLRenderer,
   type WebGLRenderTarget,
@@ -52,6 +53,15 @@ const caber = (b: { minX: number; maxX: number; minY: number; maxY: number }) =>
 // Limites do desenho: vista explodida (os do pôster) e peça montada (mais perto).
 const EXPLODIDA = caber(bounds);
 const MONTADA = caber(bounds.montada);
+/** Escreve um atributo só quando ele muda: repetir o valor também custa estilo. */
+const escritos = new WeakMap<Element, Record<string, string>>();
+function atributo(el: Element, nome: string, valor: string) {
+  let v = escritos.get(el);
+  if (!v) escritos.set(el, (v = {}));
+  if (v[nome] === valor) return;
+  v[nome] = valor;
+  el.setAttribute(nome, valor);
+}
 const suave = (t: number) => t * t * (3 - 2 * t);
 const saida = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -93,6 +103,7 @@ export class Motor {
   private brilho = new PointLight("#2dffa0", 0, 0, 2);
   private pecas: Peca[];
   private porChave = new Map<string, Peca>();
+  private sombra: ShadowMaterial | null = null;
   private ambiente: WebGLRenderTarget;
   private regulador: Regulador;
   private slots = Array.from(document.querySelectorAll<HTMLElement>("[data-machine-slot]"));
@@ -198,7 +209,8 @@ export class Motor {
     contato.renderOrder = -3;
     banca.grupo.add(contato);
     if (!projetada) return;
-    const sombra = new Mesh(plano(12, 12), materialSombra(banca.u));
+    this.sombra = materialSombra(banca.u);
+    const sombra = new Mesh(plano(12, 12), this.sombra);
     sombra.receiveShadow = true;
     sombra.renderOrder = -2;
     banca.grupo.add(sombra);
@@ -305,18 +317,8 @@ export class Motor {
     this.mexe = false;
     const reduzido = machine.reduced;
 
-    // 1. Progresso amortecido pelo relógio de verdade: num aparelho lento a
-    // montagem ainda acompanha a rolagem.
-    st.a = reduzido ? STEP_COUNT : this.rumo(st.a, machine.target, 5, Math.min(dtReal, 0.5));
-    const a = st.a;
-    machine.current = a;
-    if (Math.abs(a - st.emitido) > 0.002 || (a !== st.emitido && !this.mexe)) {
-      st.emitido = a;
-      emitAssembly(a);
-    }
-
-    // 2. A moldura ativa no DOM: o desenho cabe nela, nos limites do pôster,
-    // para cair exatamente em cima dele.
+    // 1. Ler a página antes de escrever nela: medir depois de mexer obrigaria o
+    // navegador a recalcular o layout no meio do quadro.
     const tela = this.canvas.getBoundingClientRect();
     const vh = window.innerHeight;
     let moldura: DOMRect | null = null;
@@ -332,9 +334,23 @@ export class Motor {
       moldura = r;
       margem = ((window.innerWidth <= 960 && el.dataset.padSm) || el.dataset.pad || "0 0").split(" ").map(Number);
     }
+    // 2. Progresso amortecido pelo relógio de verdade: num aparelho lento a
+    // montagem ainda acompanha a rolagem.
+    st.a = reduzido ? STEP_COUNT : this.rumo(st.a, machine.target, 5, Math.min(dtReal, 0.5));
+    const a = st.a;
+    machine.current = a;
+    if (Math.abs(a - st.emitido) > 0.002 || (a !== st.emitido && !this.mexe)) {
+      st.emitido = a;
+      emitAssembly(a);
+    }
+
+    // A moldura ativa: o desenho cabe nela, nos limites do pôster, para cair
+    // exatamente em cima dele.
     if (moldura) {
       const z = suave(MathUtils.clamp(a / (STEP_COUNT - 1), 0, 1));
       const altura = Math.max(60, moldura.height - margem[0] - margem[1]);
+      // Com as peças no ar a sombra se espalha para fora do papel: ela chega com a montagem.
+      if (this.sombra) this.sombra.opacity = 0.2 * z;
       // Montada, a peça ganha uma folga lateral: a sombra dela precisa de papel.
       const largura = moldura.width * (1 - 0.08 * z);
       st.bcx = MathUtils.lerp(EXPLODIDA.cx, MONTADA.cx, z);
@@ -442,8 +458,8 @@ export class Motor {
     cena.uLente.value.set(st.lx * dpr, (this.h - st.ly) * dpr, r * dpr, st.lente);
     const g = this.ov.lente;
     if (!g) return;
-    g.setAttribute("opacity", st.lente.toFixed(3));
-    if (st.lente) g.setAttribute("transform", `translate(${st.lx.toFixed(1)} ${st.ly.toFixed(1)}) scale(${(r / 100).toFixed(4)})`);
+    atributo(g, "opacity", st.lente.toFixed(3));
+    if (st.lente) atributo(g, "transform", `translate(${st.lx.toFixed(1)} ${st.ly.toFixed(1)}) scale(${(r / 100).toFixed(4)})`);
   }
 
   private projetar(v: Vector3) {
@@ -469,7 +485,7 @@ export class Motor {
       const quer = visivel && a < STEP_COUNT - 1.2 && (a < 0.15 || doPasso.includes(n)) ? 1 : 0;
       const o = (st.balao[n] = this.rumo(st.balao[n], quer, 8, dt, 0.004));
       if (o < 0.01) {
-        el.setAttribute("opacity", "0");
+        atributo(el, "opacity", "0");
         continue;
       }
       const p = this.porChave.get(`p${n}`)!;
@@ -504,27 +520,27 @@ export class Motor {
       const pt = st.pontos[n];
       const el = ov.baloes[n];
       if (!pt.on || !el) continue;
-      el.setAttribute("opacity", pt.o.toFixed(3));
-      el.setAttribute("transform", `translate(${pt.bx.toFixed(1)} ${pt.by.toFixed(1)})`);
+      atributo(el, "opacity", pt.o.toFixed(3));
+      atributo(el, "transform", `translate(${pt.bx.toFixed(1)} ${pt.by.toFixed(1)})`);
       const linha = el.firstElementChild;
       if (!linha) continue;
       const lx = pt.ax - pt.bx;
       const ly = pt.ay - pt.by;
       const ll = Math.hypot(lx, ly);
       const k = ll > 14 ? 12 / ll : 0;
-      linha.setAttribute("x1", (lx * k).toFixed(1));
-      linha.setAttribute("y1", (ly * k).toFixed(1));
-      linha.setAttribute("x2", (k ? lx : 0).toFixed(1));
-      linha.setAttribute("y2", (k ? ly : 0).toFixed(1));
+      atributo(linha, "x1", (lx * k).toFixed(1));
+      atributo(linha, "y1", (ly * k).toFixed(1));
+      atributo(linha, "x2", (k ? lx : 0).toFixed(1));
+      atributo(linha, "y2", (k ? ly : 0).toFixed(1));
     }
 
     st.etiqueta = this.rumo(st.etiqueta, visivel && energia > 0.5 ? 1 : 0, 8, dt, 0.004);
     if (!ov.etiqueta) return;
-    ov.etiqueta.setAttribute("opacity", st.etiqueta.toFixed(3));
+    atributo(ov.etiqueta, "opacity", st.etiqueta.toFixed(3));
     if (st.etiqueta < 0.01) return;
     const l = this.porChave.get("lampada")!;
     const [x, y] = this.projetar(tmp.copy(l.ancora).add(l.grupo.position));
-    ov.etiqueta.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    atributo(ov.etiqueta, "transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
   }
 
   destruir() {
@@ -539,5 +555,7 @@ export class Motor {
     this.chave.shadow.dispose();
     this.ambiente.dispose();
     this.renderer.dispose();
+    // Devolve a placa na hora: o iPhone só tolera poucos contextos vivos por aba.
+    this.renderer.forceContextLoss();
   }
 }
