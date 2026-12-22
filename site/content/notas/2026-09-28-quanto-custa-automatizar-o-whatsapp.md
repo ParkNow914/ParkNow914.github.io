@@ -3,8 +3,9 @@ data: 2026-09-28
 pilar: ensino
 projeto: Autark
 legenda: |
-  Sem ver o seu processo eu não consigo dar um número, mas consigo mostrar de
-  onde o custo vem. São duas contas: a de construir, que você paga uma vez, e a
+  Os casos mais comuns já têm preço fechado em autarktech.com.br/pacotes. Fora
+  deles, sem ver o seu processo eu não consigo dar um número, mas consigo mostrar
+  de onde o custo vem. São duas contas: a de construir, que você paga uma vez, e a
   de manter no ar, que chega todo mês.
 
   **A de construir** cresce com o que o bot precisa fazer. Responder perguntas

@@ -5,7 +5,7 @@ projeto: Bia
 legenda: |
   No post anterior eu falei do cupom que não sai. Esse é o sistema onde ele sai.
 
-  O cliente monta o pedido — na loja web, no Telegram ou no WhatsApp, tanto faz.
+  O cliente monta o pedido na loja web ou no Telegram, tanto faz.
   O sistema calcula a taxa pelo endereço, fecha a conta e manda o cupom direto
   pra impressora térmica do balcão. A Epson que a loja já tinha, sem trocar
   equipamento e sem instalar programa novo no computador do caixa.
@@ -31,7 +31,7 @@ hashtags: supermercado, delivery, mercadinho, pdv, escpos, comerciolocal, automa
 ---
 :: conteudo
 ## o caminho completo
-O cliente monta o pedido — loja web, Telegram ou WhatsApp, tanto faz.
+O cliente monta o pedido na loja web ou no Telegram, tanto faz.
 
 O sistema calcula a taxa pelo endereço, fecha a conta e manda o cupom **direto
 pra impressora do balcão**.

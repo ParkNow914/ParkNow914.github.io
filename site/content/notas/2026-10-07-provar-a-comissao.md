@@ -21,7 +21,7 @@ legenda: |
   Some a isso conciliação de retorno bancário que descobre sozinha o formato e
   as colunas do arquivo, e 276 testes automatizados, todos verdes.
 
-  Tem demo, e eu libero o acesso. É só pedir.
+  A demonstração, com dados fictícios, é sob consulta. É só pedir.
 hashtags: creditoconsignado, promotora, correspondentebancario, comissao, saas, gestao
 ---
 :: capa
@@ -66,7 +66,8 @@ Por baixo, **276 testes automatizados** conferindo a aritmética.
 
 ---
 :: cta
-# Tem demo para você mexer
-> Você entra e mexe.
-Me chama no WhatsApp que eu te passo o acesso e a gente simula um fechamento
-com estorno junto.
+# Quer ver um fechamento com estorno?
+> Demonstração com dados fictícios, sob consulta.
+
+Me chama no WhatsApp que eu confirmo a disponibilidade e a gente simula um
+fechamento com estorno junto.
