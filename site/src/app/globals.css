@@ -30,7 +30,6 @@
   --gap: clamp(16px, 2vw, 28px);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --fs-display: clamp(2.85rem, 1.55rem + 4.6vw, 6rem);
   --fs-h2: clamp(2.35rem, 1.5rem + 3.3vw, 4.6rem);
@@ -398,6 +397,8 @@ button {
   width: min(460px, 100vw);
   max-height: calc(100svh - var(--header-h));
   overflow-y: auto;
+  /* No fim da lista, o dedo não passa a rolar a página por trás (iOS). */
+  overscroll-behavior: contain;
   padding: 24px var(--gutter) 28px;
   background: var(--ground-raised);
   border-left: 1px solid var(--rule-strong);

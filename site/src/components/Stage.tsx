@@ -21,6 +21,7 @@ function FigFrame({ inline }: { inline?: boolean }) {
       data-machine-slot
       data-pad={inline ? "10 72" : "84 128"}
       data-pad-sm={inline ? "10 72" : "62 64"}
+      data-pad-low={inline ? "10 72" : "6 6"}
       data-fig="drawing"
       aria-label="Figura 1: o Cérebro Autark, montado peça por peça conforme você rola a página. Cada peça começa como desenho técnico e vira objeto real quando encaixa."
     >

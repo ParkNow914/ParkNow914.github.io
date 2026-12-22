@@ -106,6 +106,20 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const opened = decodeURIComponent((await page.evaluate(() => window.__opened[0])) || "");
   check("ordem de serviço monta a mensagem do WhatsApp", opened.includes("Sou Marina") && opened.includes("salão em Lorena") && opened.includes("agenda no WhatsApp"));
 
+  // O botão que fecha a venda precisa continuar legível com o mouse em cima dele.
+  await page.locator(".os .btn").hover();
+  await page.waitForTimeout(400);
+  const contraste = await page.locator(".os .btn").evaluate((el) => {
+    const luz = (c) => {
+      const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const st = getComputedStyle(el);
+    const [a, b] = [luz(st.color), luz(st.backgroundColor)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  });
+  check("botão Enviar legível com o mouse em cima", contraste >= 4.5, `contraste ${contraste.toFixed(2)}`);
+
   // Índice (TOC): abre, fecha com Esc e devolve o foco
   await page.locator(".rh__index").click();
   const tocOpen = await page.locator("#indice").isVisible();
@@ -317,7 +331,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const tipos = ld.flat().map((x) => x["@type"]).sort().join(",");
   check("nota tem um h1 e JSON-LD de artigo com trilha", h1 === 1 && tipos === "BlogPosting,BreadcrumbList", tipos);
   const titulo = (await page.locator("h1").textContent()).trim();
-  const cta = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const cta = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("CTA da nota leva o título dela para o WhatsApp", cta.includes(titulo));
   const og = await page.locator('meta[property="og:image"]').getAttribute("content");
   const canon = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -326,13 +340,13 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
 
   await page.goto(`${abs(links[0].slice(1))}?utm_source=instagram&utm_medium=bio`, { waitUntil: "networkidle" });
   const zap = decodeURIComponent((await page.locator(".partilha__zap").getAttribute("href")) || "");
-  const ctaUtm = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const ctaUtm = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem vai para a conversa com a Autark, não para o link de mandar a um amigo", ctaUtm.includes("[instagram/bio]") && !zap.includes("["));
 
   // A origem de entrada acompanha a visita: entra pela home com UTM, abre uma nota.
   await page.goto(`${URL}?utm_source=linkedin&utm_medium=post`, { waitUntil: "networkidle" });
   await page.goto(abs(links[1].slice(1)), { waitUntil: "networkidle" });
-  const ctaDepois = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const ctaDepois = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem da entrada segue na nota aberta depois", ctaDepois.includes("[linkedin/post]"));
 
   const feed = await (await page.request.get(abs("notas/feed.xml"))).text();
@@ -374,7 +388,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const h1 = (await page.locator("h1").textContent()).trim();
   const tipos = await tiposLd();
   check("página do sistema tem h1 e JSON-LD com trilha", h1 === "Bia" && tipos === "BreadcrumbList,CreativeWork", `${h1} ${tipos}`);
-  const cta = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const cta = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("CTA do sistema leva o nome dele para o WhatsApp", cta.includes("Bia"));
   check("página do sistema lista as notas sobre ele", (await page.locator(".bloco .notas__item").count()) > 0);
   const og = await page.locator('meta[property="og:image"]').getAttribute("content");

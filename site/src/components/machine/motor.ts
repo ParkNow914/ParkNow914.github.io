@@ -332,7 +332,9 @@ export class Motor {
       if (nota < melhor) continue;
       melhor = nota;
       moldura = r;
-      margem = ((window.innerWidth <= 960 && el.dataset.padSm) || el.dataset.pad || "0 0").split(" ").map(Number);
+      const { pad, padSm, padLow } = el.dataset;
+      const estreita = window.innerWidth <= 960;
+      margem = ((estreita && vh <= 500 && padLow) || (estreita && padSm) || pad || "0 0").split(" ").map(Number);
     }
     // 2. Progresso amortecido pelo relógio de verdade: num aparelho lento a
     // montagem ainda acompanha a rolagem.
