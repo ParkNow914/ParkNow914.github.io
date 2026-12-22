@@ -8,28 +8,31 @@
     "dev": "next dev",
     "prebuild": "node scripts/prerender.mjs",
     "build": "next build",
+    "postbuild": "node scripts/csp.mjs out",
     "start": "node scripts/serve.mjs out 3100",
     "pretypecheck": "node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit",
     "e2e": "node scripts/e2e.mjs",
     "og:notas": "node scripts/og-notas.mjs",
-    "og:paginas": "node scripts/og-paginas.mjs"
+    "og:paginas": "node scripts/og-paginas.mjs",
+    "cerebro:real": "node scripts/cerebro-real.mjs",
+    "auditoria": "node scripts/auditoria.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/geologica": "^5.3.0",
-    "@fontsource-variable/sofia-sans-condensed": "^5.3.0",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@types/node": "^24",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/three": "^0.187.0",
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@fontsource-variable/sofia-sans-condensed": "^5.3.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   }
 }
