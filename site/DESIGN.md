@@ -117,7 +117,7 @@ O mundo substitui o folheto de xilogravura anterior e recusa, pelo contrato de d
 - Destaque por traço de 1,5px ou hachura a 45°, nunca por fundo de cor.
 - Geologica para títulos e texto; Sofia Sans Condensed em caixa alta só para a letra técnica.
 - Cantos retos, sem sombra, sem gradiente, sem glow.
-- 3D isométrico de traço, sem luz, textura nem pós-processamento.
+- 3D isométrico que nasce traço e vira peça real quando encaixa. É o único lugar do site com luz, material e sombra.
 
 ## Colors
 
@@ -226,7 +226,10 @@ Cabeçalho corrido como a faixa de título do desenho: papel, fio inferior de 1,
 ### Fig. 1: o Cérebro Autark (assinatura)
 Modelo 3D desenhado como desenho técnico.
 - **Câmera:** ortográfica isométrica com zoom 1, de modo que uma unidade do mundo é um pixel.
-- **Faces:** três tons de papel calculados pela normal (de #d3d9d6 a #f8faf9), sem textura, luz real, sombra nem pós-processamento.
+- **Desenho:** três tons de papel calculados pela normal (de #d3d9d6 a #f8faf9), arestas em traço, sem luz. É o estado inicial e o do pôster.
+- **Peça real:** alumínio escovado, anodizado grafite, latão, vidro e LED, com luz de estúdio e sombra no papel. Nenhuma textura é baixada: tudo sai de conta (`materiais.ts`). Detalhes como cabo, rosca e marca gravada só existem neste estado.
+- **Passagem:** hachura a 45°, a mesma da prancha, sobe pela peça logo depois do encaixe.
+- **Lente de detalhe:** um círculo de traço segue o mouse e inverte os dois estados onde passa. Sem mouse, passeia uma vez sozinha. O botão "Ver a peça real / Ver o desenho" faz o mesmo por teclado e toque.
 - **Arestas:** LineSegments2 de 1,6px fixos em tela, com as linhas escondidas removidas pela profundidade; cilindros ganham uma casca de contorno por dentro para fora.
 - **Montagem (a única coreografia com scrub):** o scroll de §1 leva as peças da vista explodida até o lugar ao longo das linhas de chamada; a peça do passo atual é traçada em verde (arestas e casca) com as faces levemente esverdeadas; o enquadramento aproxima conforme a máquina fecha; no último passo a lâmpada fica verde e a etiqueta OPERANDO aparece presa a ela. A linha da peça atual na lista de peças ganha hachura e balão verde.
 - **Reduced motion:** a máquina aparece montada e parada, com um botão para animar.
@@ -252,8 +255,9 @@ Cada número da capa leva por cima uma linha de cota (1px em cota, com traços d
 - **Don't** usar verde em código, numeração, rótulo, estrela, ícone de lista, ênfase de título ou selo de "recomendado".
 - **Don't** usar fundo cinza ou tingido como destaque.
 - **Don't** pôr rótulo, kicker, código ou data acima de um título.
-- **Don't** usar sombra, gradiente de cor, glow, canto arredondado ou deslocamento de "levantar" no hover.
+- **Don't** usar sombra, gradiente de cor, glow, canto arredondado ou deslocamento de "levantar" no hover (a peça real da Fig. 1 é a exceção).
 - **Don't** usar a cor de cota em texto.
 - **Don't** criar uma segunda coreografia com scrub além da montagem, nem bounce ou elastic.
-- **Don't** dar luz, textura, sombra ou pós-processamento ao 3D.
+- **Don't** levar luz, sombra ou material para fora da Fig. 1, nem pós-processamento (bloom, granulação) para dentro dela.
+- **Don't** mostrar a peça real antes do encaixe, a não ser pela lente ou pelo botão: a passagem do desenho para a coisa pronta é o argumento.
 - **Don't** usar o campo verde fora de §11 e do bloco final das páginas internas.

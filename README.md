@@ -30,9 +30,10 @@ A home é a **Prancha Técnica**: um jogo de pranchas de projeto executivo. Cada
 A peça central da home é o **Cérebro Autark**, uma máquina 3D de nove peças que começa como desenho técnico em vista explodida e se monta enquanto a página rola.
 
 - Cada passo da §1 encaixa as peças daquele passo, e a figura marca com balões numerados a peça da vez.
-- A câmera é ortográfica e isométrica, o traço tem espessura fixa e as faces usam três tons do papel da página, a mesma conta do pôster. É isso que faz o 3D parecer desenho técnico até ganhar volume.
+- A câmera é ortográfica e isométrica, o traço tem espessura fixa e as faces usam três tons do papel da página, a mesma conta do pôster. É isso que faz o 3D parecer desenho técnico. Quando a peça encaixa, uma hachura a 45° sobe por ela e o traço vira alumínio, latão e vidro, com luz e sombra.
+- O mouse é uma lente de detalhe: onde passa, mostra a peça real. Um botão faz o mesmo por teclado e toque.
 - No último passo a lâmpada acende e aparece a etiqueta **OPERANDO**.
-- O Three.js só carrega na primeira interação. Até lá, e em aparelho sem WebGL, a moldura mostra um pôster gerado da própria cena.
+- O Three.js só carrega na primeira interação. A qualidade se ajusta sozinha pelo tempo real de cada quadro e, parada, a cena não gasta a placa. Sem WebGL, ou se a placa cair, a figura segue em 2D com um pôster e uma foto da peça, ambos tirados da própria cena.
 - Com "reduzir movimento" ligado no sistema, a máquina aparece montada e parada, com um botão para ver a montagem.
 
 A cena é procedural: sem modelo baixado, sem HDRI de CDN, sem nenhuma requisição fora do domínio.
@@ -97,7 +98,7 @@ Medido pela CI em 26/11/2026. No celular, o LCP simulado da home é 2,8 s; num n
 
 | Workflow | Quando | O que garante |
 |---|---|---|
-| Publicar | push, PR | build, 61 testes de ponta a ponta no site montado, publicação e aviso aos buscadores (IndexNow) |
+| Publicar | push, PR | build, 70 testes de ponta a ponta no site montado, publicação e aviso aos buscadores (IndexNow) |
 | Qualidade | push, PR, segunda 09:00 UTC | HTML e CSS das landings, referências locais, links externos, Lighthouse desktop e mobile na home, no 404 e nas landings |
 | Notas agendadas | 11:00 UTC (08:00 em Brasília) | copia do calendário privado a nota do dia, gera a imagem e chama o Publicar |
 | Disponibilidade | 09:00 e 21:00 UTC | a home responde com a frase da marca, as 4 landings, o `security.txt` e as 3 demos respondem, o certificado não está vencendo. Se algo cair, abre uma issue, e ela fecha sozinha quando tudo volta |
