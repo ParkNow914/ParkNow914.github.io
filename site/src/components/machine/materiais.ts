@@ -44,15 +44,15 @@ export const MAT = {
 const TABELA: [string, number, number, number, number][] = [
   ["#c4c9c7", 0.92, 0.42, 0.55, 0],
   ["#cdd1cf", 1, 0.3, 1, 0],
-  ["#2b3033", 0.75, 0.4, 0.35, 0],
+  ["#4a5257", 0.7, 0.42, 0.3, 0],
   ["#06080a", 0, 0.07, 0, 1],
   ["#c0935a", 1, 0.24, 0.3, 0],
-  ["#d9dcdc", 1, 0.17, 0.35, 0],
+  ["#eef0f0", 0.9, 0.34, 0.2, 0],
   ["#17191b", 0, 0.82, 0, 0],
   ["#16241e", 0, 0.3, 0, 0.6],
   ["#1c4a3a", 0, 0.12, 0, 1],
   ["#e4e8e6", 0, 0.46, 0, 0.35],
-  ["#24292c", 0.8, 0.38, 0.25, 0],
+  ["#454d52", 0.72, 0.4, 0.25, 0],
 ];
 const matA = TABELA.map(([cor, metal]) => {
   const c = new Color(cor);
@@ -114,7 +114,7 @@ const REVELA = /* glsl */ `
     float m = varre(uReal, h);
     float i = varre(uInverte, h);
     m = mix(m, 1.0 - m, i);
-    float l = uLente.w * (1.0 - smoothstep(uLente.z - 9.0 * uDpr, uLente.z, distance(frag, uLente.xy)));
+    float l = uLente.w * (1.0 - smoothstep(uLente.z - 5.0 * uDpr, uLente.z, distance(frag, uLente.xy)));
     m = mix(m, 1.0 - m, l);
     // Passagem em hachura de 45 graus, a mesma do resto da prancha.
     float t = 0.06 + 0.88 * abs(fract((frag.x + frag.y) / (7.0 * uDpr)) * 2.0 - 1.0);
@@ -242,10 +242,10 @@ function vestir(sh: Programa, u: UniformesPeca) {
       {
         // Escovado: riscos finos ao longo de um eixo, que esticam o brilho.
         vec2 p = abs(vNor.y) > 0.5 ? vObj.zx : abs(vNor.x) > 0.5 ? vObj.yz : vObj.yx;
-        float n = ruido(p * vec2(95.0, 2.2)) + 0.5 * ruido(p * vec2(210.0, 4.0)) - 0.75;
+        float n = ruido(p * vec2(140.0, 1.4)) + 0.7 * ruido(p * vec2(290.0, 3.1)) + 0.4 * ruido(p * vec2(37.0, 0.6)) - 1.05;
         vec3 eixo = abs(vNor.y) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
-        normal = normalize(normal + (uGiro * eixo) * n * 0.085 * mb.y);
-        roughnessFactor = clamp(roughnessFactor + n * 0.09 * mb.y, 0.05, 1.0);
+        normal = normalize(normal + (uGiro * eixo) * n * 0.026 * mb.y);
+        roughnessFactor = clamp(roughnessFactor + n * 0.07 * mb.y, 0.05, 1.0);
       }
       `,
     )
@@ -352,7 +352,7 @@ export function materialCasca(u: UniformesPeca) {
 
 /** Sombra projetada no papel, só onde a bancada já é real. */
 export function materialSombra(u: UniformesPeca) {
-  const m = new ShadowMaterial({ color: 0x1b2a26, opacity: 0.34, depthWrite: false });
+  const m = new ShadowMaterial({ color: 0x1b2a26, opacity: 0.2, depthWrite: false });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLente: cena.uLente, uInverte: cena.uInverte, uDpr: cena.uDpr, uReal: u.uReal, uFaixa: u.uFaixa });
     sh.fragmentShader = sh.fragmentShader
@@ -389,7 +389,7 @@ export function materialContato(u: UniformesPeca, meia: [number, number]) {
       void main() {
         vec2 q = abs(vP) - uMeia.xy;
         float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-        float a = 0.42 * exp(-max(d, 0.0) * 9.0) + 0.16 * exp(-max(d, 0.0) * 2.4);
+        float a = 0.34 * exp(-max(d, 0.0) * 14.0) + 0.09 * exp(-max(d, 0.0) * 3.2);
         gl_FragColor = vec4(0.07, 0.11, 0.1, a * smoothstep(1.1, 0.5, d) * revela(gl_FragCoord.xy, uFaixa.x));
       }
     `,
@@ -422,7 +422,7 @@ export function materialHalo(u: UniformesPeca) {
       ${REVELA}
       void main() {
         float d = length(vP);
-        float a = 0.5 * exp(-d * d * 7.0) * smoothstep(1.0, 0.55, d);
+        float a = 0.34 * exp(-d * d * 9.0) * smoothstep(1.0, 0.55, d);
         gl_FragColor = vec4(0.25, 0.95, 0.6, a * uEnergia * revela(gl_FragCoord.xy, uFaixa.x));
       }
     `,

@@ -1317,20 +1317,6 @@ body:has(main:is(.notas-pag, .nota-pag, .sis, .juridico, .nf)) {
   height: calc(100% - 82px);
 }
 @media (max-width: 960px) {
-  .fig__troca,
-  .stage[data-motion="static"] .fig__troca {
-    top: auto;
-    left: auto;
-    right: var(--gutter);
-    bottom: 34px;
-    min-height: 44px;
-  }
-  .fig--inline .fig__troca {
-    top: 12px;
-    left: 12px;
-    right: auto;
-    bottom: auto;
-  }
   .fig--main :is(.fig__poster, .fig__still) {
     top: 62px;
     bottom: 64px;
@@ -1718,4 +1704,93 @@ main > .regua {
    repetida, por dentro da moldura. */
 .assembly > .regua {
   display: none;
+}
+
+/* --- Figura no celular e no tablet ---------------------------------------- */
+
+@media (max-width: 960px) {
+  /* A figura fica presa no alto e o texto dos passos passa POR BAIXO dela. O
+     `.stage > *` lá de cima nivelava os dois e o texto atravessava o desenho. */
+  .stage > .stage__fig {
+    z-index: 3;
+  }
+  .fig--main .fig__block {
+    display: none;
+  }
+  /* Base da figura: legenda e régua à esquerda, botão à direita. */
+  .fig--main .fig__cap {
+    left: var(--gutter);
+    bottom: 32px;
+    max-width: calc(100% - var(--gutter) * 2 - 150px);
+  }
+  .fig--main .fig__meter {
+    left: var(--gutter);
+    right: auto;
+    bottom: 10px;
+  }
+  .fig--main .fig__parts {
+    top: 12px;
+    left: var(--gutter);
+  }
+  .fig__troca,
+  .stage[data-motion="static"] .fig__troca {
+    top: auto;
+    left: auto;
+    right: var(--gutter);
+    bottom: 10px;
+    min-height: 44px;
+  }
+  .fig--inline .fig__troca {
+    right: 12px;
+    bottom: 12px;
+  }
+  .fig--inline .fig__cap {
+    max-width: 52%;
+  }
+}
+
+/* No desktop a legenda quebra linha antes de encostar no carimbo. */
+@media (min-width: 961px) {
+  .fig--main .fig__cap {
+    bottom: calc(40px + 1.9rem);
+    max-width: calc(100% - 88px - 19rem);
+  }
+}
+
+/* --- Telas grandes: a prancha cresce junto, em vez de boiar no meio -------- */
+
+@media (min-width: 1800px) {
+  :root {
+    --maxw: min(84vw, 2200px);
+    --header-h: 72px;
+    --gutter: clamp(44px, 2.6vw, 72px);
+  }
+  html {
+    font-size: clamp(16px, min(0.42vw + 8.4px, 1.3vh + 4px), 22px);
+  }
+}
+
+/* --- Troca de página: a prancha nova entra por cima da anterior ------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: 140ms ease-out both prancha-sai;
+  }
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.23, 1, 0.32, 1) both prancha-entra;
+  }
+  @keyframes prancha-sai {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes prancha-entra {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
 }

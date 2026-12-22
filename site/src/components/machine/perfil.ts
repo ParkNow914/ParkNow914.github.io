@@ -42,8 +42,12 @@ function pedido(): Nivel | null {
 function placa(): string | null {
   const gl = document.createElement("canvas").getContext("webgl2");
   if (!gl) return null;
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const nome = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "?");
+  // O Firefox já responde a placa direto; o Chrome e o Safari escondem atrás da extensão.
+  let nome = String(gl.getParameter(gl.RENDERER) || "?");
+  if (/^WebKit WebGL$/i.test(nome)) {
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (info) nome = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || nome);
+  }
   // Celular tem poucos contextos de GPU: a sondagem devolve o dela na hora.
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   return nome;
@@ -79,6 +83,8 @@ export class Regulador {
   private quadros: number[] = [];
   private folga = 0;
   private podeSubir = true;
+  /** Os primeiros quadros pagam a subida de texturas e programas: não contam. */
+  private aquecer = 30;
 
   constructor(
     public nivel: Exclude<Nivel, "seguro">,
@@ -88,7 +94,7 @@ export class Regulador {
 
   /** `dt` em ms. Só recebe quadros consecutivos: depois de uma pausa, chame `pausa()`. */
   medir(dt: number) {
-    if (this.fixo) return;
+    if (this.fixo || this.aquecer-- > 0) return;
     this.quadros.push(dt);
     if (this.quadros.length < 24) return;
     const m = [...this.quadros].sort((a, b) => a - b)[12];
@@ -115,6 +121,7 @@ export class Regulador {
     const novo = ORDEM[i] as Exclude<Nivel, "seguro">;
     if (novo === this.nivel) return;
     this.nivel = novo;
+    this.aquecer = 12;
     this.aoMudar(novo);
   }
 }

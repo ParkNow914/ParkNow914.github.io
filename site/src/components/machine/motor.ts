@@ -150,7 +150,7 @@ export class Motor {
 
     this.ambiente = estudio(this.renderer);
     this.scene.environment = this.ambiente.texture;
-    this.scene.environmentIntensity = 0.85;
+    this.scene.environmentIntensity = 1.05;
 
     this.pecas = montarPecas(aj.verniz);
     for (const p of this.pecas) {
@@ -168,7 +168,7 @@ export class Motor {
 
     this.chave.castShadow = aj.sombra > 0;
     this.chave.shadow.mapSize.set(aj.sombra || 1, aj.sombra || 1);
-    this.chave.shadow.radius = 3.5;
+    this.chave.shadow.radius = 6;
     this.chave.shadow.bias = -0.0006;
     this.raiz.add(this.giro);
     this.scene.add(this.raiz, this.chave, this.chave.target, this.contra, new AmbientLight("#ffffff", 0.12));
@@ -387,7 +387,7 @@ export class Motor {
     this.chave.target.position.set(st.x, st.y, 0);
     this.chave.position.set(st.x + (-0.62 + st.px * 0.3) * 8 * s, st.y + (0.92 - st.py * 0.18) * 8 * s, 0.62 * 8 * s);
     this.contra.position.set(1, 0.15, 0.55);
-    this.brilho.intensity = energia * 1.5 * s * s;
+    this.brilho.intensity = energia * 0.42 * s * s;
     const sc = this.chave.shadow.camera;
     if (this.chave.castShadow && Math.abs(sc.right - 4.4 * s) > 0.5) {
       Object.assign(sc, { left: -4.4 * s, right: 4.4 * s, top: 4.4 * s, bottom: -4.4 * s, near: 0.5 * s, far: 18 * s });

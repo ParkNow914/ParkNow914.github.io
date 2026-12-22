@@ -175,7 +175,7 @@ const DETALHES: Record<string, () => BufferGeometry[]> = {
     detalhe([0.16, 0.006, 0.03], MAT.led, [-1.62, 0.913, 0.12], 0.002),
   ],
   p5: () => [
-    marcar(cilindro(0.3, 0.6, 32), MAT.borracha, DETALHE, [-1.25, 0.28, 1.45]),
+    marcar(cilindro(0.31, 0.5, 32), MAT.borracha, DETALHE, [-1.25, 0.26, 1.45]),
     cabo([-1.02, 0.28, 1.2], [-0.9, 0.36, 1.08], [-0.72, 0.36, 1.0], [-0.62, 0.32, 0.9]),
     plugue([-0.62, 0.32, 0.93]),
   ],
