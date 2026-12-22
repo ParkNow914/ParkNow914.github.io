@@ -104,6 +104,10 @@ a {
 
 /* --- tipografia --------------------------------------------------------- */
 
+/* Os :where() daqui têm peso zero: só valem onde globals.css não define o mesmo.
+   Por isso capa e seções ficam em 850 e 800, e é assim que devem ficar
+   (decisão de 22/12/2026, registrada no DESIGN.md). */
+
 :where(.cover__title, .shead__t, .nf__t, .nota__t, .notas-pag__t, .notas-home__t) {
   font-family: var(--f-display);
   font-weight: 620;

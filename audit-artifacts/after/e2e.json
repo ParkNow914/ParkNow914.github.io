@@ -1,6 +1,6 @@
 {
   "url": "http://localhost:3100/",
-  "date": "2026-12-22T22:35:05.032Z",
+  "date": "2026-12-22T22:48:09.434Z",
   "passed": 71,
   "total": 71,
   "results": [
@@ -105,14 +105,14 @@
       "detail": ""
     },
     {
-      "name": "versão 2D: a foto da peça montada aparece no último passo",
-      "ok": true,
-      "detail": "running 1200px"
-    },
-    {
       "name": "3D carrega na primeira interação",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "versão 2D: a foto da peça montada aparece no último passo",
+      "ok": true,
+      "detail": "running 1200px"
     },
     {
       "name": "capa com os 9 balões e a lente de detalhe",
@@ -135,14 +135,14 @@
       "detail": "0 chamadas em 1 s"
     },
     {
-      "name": "placa perdida no meio da visita: a figura 2D assume",
-      "ok": true,
-      "detail": "opacidade 1"
-    },
-    {
       "name": "celular e tablet: o texto dos passos passa por baixo da figura",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "placa perdida no meio da visita: a figura 2D assume",
+      "ok": true,
+      "detail": "opacidade 1"
     },
     {
       "name": "todo link de WhatsApp carrega a origem",
@@ -315,14 +315,24 @@
       "detail": "scrollWidth=320"
     },
     {
+      "name": "sem rolagem horizontal em 390px",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
       "name": "sem rolagem horizontal em 360px",
       "ok": true,
       "detail": "scrollWidth=360"
     },
     {
-      "name": "sem rolagem horizontal em 390px",
+      "name": "sem rolagem horizontal em 768px",
       "ok": true,
-      "detail": "scrollWidth=390"
+      "detail": "scrollWidth=768"
+    },
+    {
+      "name": "sem rolagem horizontal em 1440px",
+      "ok": true,
+      "detail": "scrollWidth=1440"
     },
     {
       "name": "sem rolagem horizontal em 2560px",
@@ -333,16 +343,6 @@
       "name": "sem rolagem horizontal em 414px",
       "ok": true,
       "detail": "scrollWidth=414"
-    },
-    {
-      "name": "sem rolagem horizontal em 1440px",
-      "ok": true,
-      "detail": "scrollWidth=1440"
-    },
-    {
-      "name": "sem rolagem horizontal em 768px",
-      "ok": true,
-      "detail": "scrollWidth=768"
     },
     {
       "name": "sem rolagem horizontal em 1024px",

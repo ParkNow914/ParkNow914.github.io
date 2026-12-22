@@ -14,6 +14,3 @@ Em ordem de retorno. Nada aqui bloqueia a publicação.
 
 6. **Monitorar erros.** Hoje, se o site quebrar no aparelho de alguém, você não fica sabendo. Dá para fazer sem rastrear a pessoa, mas muda a promessa de "nenhum terceiro" da página: decisão tua.
 
-7. **Peso dos títulos.** O `DESIGN.md` pede 620; na tela eles saem com 800 a 850, porque a regra nova foi escrita com `:where()`, que perde para o CSS antigo. Seguir o documento deixa o site mais leve e sóbrio. É decisão de gosto: não mudei.
-
-8. **Visita presencial.** A nota de 02/12 oferece ir até o negócio; a página do Vale do Paraíba, para onde ela manda, diz que o atendimento é remoto. Uma das duas precisa mudar.

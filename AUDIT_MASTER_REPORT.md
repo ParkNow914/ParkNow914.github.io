@@ -56,7 +56,7 @@ As três estão resolvidas. As notas abaixo são julgamento meu, apoiado nas med
 | P1 | 6 | `globals.css:2572` | Celular deitado: margens fixas deixavam cerca de 50 px para a máquina | Figura minúscula | **Corrigido** |
 | P2 | 6 | `prancha.css` (`.rh__index` no celular) | Nas páginas sem índice, o botão do WhatsApp do topo ficava colado no logo no celular | Desalinhado em todas as páginas internas | **Corrigido** |
 | P2 | 10 | `content/notas/` | Endereços do próprio site escritos nas notas não eram clicáveis; uma nota citava um canal que não foi ativado e outra prometia demo aberta | Leitor não chega à demo; texto contradiz o site | **Corrigido** |
-| P2 | 5 | `prancha.css:107-125` | Regras de título em `:where()` têm peso zero e perdem para o CSS antigo | Títulos em 800 a 850, e não nos 620 do `DESIGN.md` | **Em aberto:** decisão de gosto |
+| P2 | 5 | `prancha.css:107-125` | Regras de título em `:where()` têm peso zero e perdem para o CSS antigo | Títulos em 800 a 850, e não nos 620 do `DESIGN.md` | **Decidido:** ficam fortes; o `DESIGN.md` foi atualizado |
 | P2 | 1 | `globals.css` + `prancha.css` | 5.400 linhas em duas camadas; a segunda corrige a primeira (ex.: `color-scheme: dark` na linha 56) | Foi a causa direta do P0 do celular | **Em aberto.** 84% do CSS é usado, então o custo é de manutenção |
 | P2 | 9 | GitHub Pages | Não aceita HSTS, `X-Frame-Options` nem `Permissions-Policy`. O `_headers` da raiz não tem efeito ali | Site pode ser embutido em outra página | **Em aberto:** exige trocar ou pôr um CDN na frente |
 | P2 | 10 | `content/site.ts` | Cases contam o que foi feito, não o que mudou para o cliente | Menos força para fechar projeto maior | **Depende de você** |

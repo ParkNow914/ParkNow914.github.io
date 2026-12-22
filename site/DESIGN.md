@@ -16,15 +16,15 @@ typography:
   display:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2.4rem, 1.2rem + 3.3vw, min(4.6rem, 7.2vh))"
-    fontWeight: 620
+    fontWeight: 850
     lineHeight: 1
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.018em"
   headline:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2rem, 1.3rem + 2.5vw, 3.6rem)"
-    fontWeight: 620
+    fontWeight: 800
     lineHeight: 1.02
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.012em"
   title:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem)"
@@ -155,8 +155,8 @@ O contrato de direção previa verde #0f7a55 e cota #6b7378; o build entregou os
 **Character:** Geologica é uma sans geométrica de traço técnico que segura tanto título quanto texto corrido; Sofia Sans Condensed é a letra de normógrafo da prancha, estreita e em caixa alta, que aparece só onde um desenho técnico escreveria.
 
 ### Hierarchy
-- **Display** (620, escala --fs-display, 1, -0,03em): o título da capa, até 14,5ch, com `text-wrap: balance`.
-- **Headline** (620, escala --fs-h2, 1,02, -0,03em): o título de cada prancha, até 18ch, com o marcador de detalhe ao lado. Mesmo peso e tracking nos títulos de nota e de página.
+- **Display** (850, escala --fs-display, 1, -0,018em): o título da capa, até 14,5ch, com `text-wrap: balance`.
+- **Headline** (800, escala --fs-h2, 1,02, -0,012em): o título de cada prancha, até 18ch, com o marcador de detalhe ao lado. Títulos de nota e de página usam 850. O peso forte é decisão de 22/12/2026: a versão em 620 foi comparada e recusada.
 - **Title** (600, escala --fs-h3 e equivalentes, -0,015em): títulos de bloco: passos da montagem, nomes de sistema nas fichas, modelos, cláusulas, perguntas. Números de leitura e preços também em Geologica 600 com algarismos tabulares.
 - **Body** (400, 1,0625rem, 1,62): texto corrido; ledes em grafite médio, até ~31em na capa.
 - **Label** (600 a 750, 0,66 a 0,86rem, 0,05 a 0,12em, caixa alta): cotas, legendas de figura, quadros de identificação, balões numerados, cabeçalhos da lista de peças, rótulos de campo, etiquetas de status e coordenadas da régua. A primeira célula do quadro (AUTARK) leva 750 e 0,12em.
