@@ -5,7 +5,7 @@ import { Assistance } from "@/components/Assistance";
 import { MachineMount } from "@/components/machine/MachineMount";
 import { Enhance } from "@/components/Enhance";
 import { STATIC_SECTIONS as S } from "@/generated/static-sections";
-import { jsonLdHome } from "@/content/jsonld";
+import { jsonLdHome, ldTexto } from "@/content/jsonld";
 import { NotasRecentes } from "@/components/Notas";
 import { notas } from "@/lib/notas";
 
@@ -40,7 +40,7 @@ export default function Page() {
       <script
         type="application/ld+json"
         // Sem aggregateRating: ver o comentário em content/jsonld.ts.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdHome) }}
+        dangerouslySetInnerHTML={{ __html: ldTexto(jsonLdHome) }}
       />
     </>
   );

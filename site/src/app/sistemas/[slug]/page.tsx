@@ -9,7 +9,7 @@ import { Enhance } from "@/components/Enhance";
 import { Icon } from "@/components/Icon";
 import { Bloco, Chamada, Trilha, frases, resumir } from "@/components/Paginas";
 import { SITE_URL, STATUS_LABEL, SYSTEMS, telaSrcset } from "@/content/site";
-import { AUTHOR, PUBLISHER } from "@/content/jsonld";
+import { AUTHOR, PUBLISHER, ldTexto } from "@/content/jsonld";
 import { aplicacoes, notasDoSistema, sistema } from "@/lib/sistemas";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -225,7 +225,7 @@ export default async function SistemaPage({ params }: Props) {
       </main>
       <Colophon capa="/#capa" />
       <Enhance />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldTexto(jsonLd) }} />
     </>
   );
 }

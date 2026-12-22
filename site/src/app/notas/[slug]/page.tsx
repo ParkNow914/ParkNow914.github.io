@@ -7,7 +7,7 @@ import { LegendaAvulsa } from "@/components/Manual";
 import { Enhance } from "@/components/Enhance";
 import { nota, notas, textoPuro } from "@/lib/notas";
 import { SITE_URL } from "@/content/site";
-import { AUTHOR, PUBLISHER } from "@/content/jsonld";
+import { AUTHOR, PUBLISHER, ldTexto } from "@/content/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -96,7 +96,7 @@ export default async function NotaPage({ params }: Props) {
       </main>
       <Colophon capa="/#capa" />
       <Enhance />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldTexto(jsonLd) }} />
     </>
   );
 }

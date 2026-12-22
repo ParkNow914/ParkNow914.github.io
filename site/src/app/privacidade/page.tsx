@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ldTexto } from "@/content/jsonld";
 import { NotasHeader } from "@/components/Notas";
 import { Colophon } from "@/components/Sections";
 import { LegendaAvulsa } from "@/components/Manual";
@@ -170,7 +171,7 @@ export default function PrivacidadePage() {
       </main>
       <Colophon capa="/#capa" />
       <Enhance />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldTexto(jsonLd) }} />
     </>
   );
 }
