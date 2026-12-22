@@ -1,7 +1,7 @@
 {
   "url": "http://localhost:3100/",
-  "date": "2026-12-22T22:32:27.012Z",
-  "passed": 70,
+  "date": "2026-12-22T22:35:05.032Z",
+  "passed": 71,
   "total": 71,
   "results": [
     {
@@ -95,19 +95,19 @@
       "detail": ""
     },
     {
+      "name": "CSP barra script injetado na página",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "sem placa de vídeo: versão 2D, sem baixar o motor 3D",
       "ok": true,
       "detail": ""
     },
     {
       "name": "versão 2D: a foto da peça montada aparece no último passo",
-      "ok": false,
-      "detail": "running 0px"
-    },
-    {
-      "name": "CSP barra script injetado na página",
       "ok": true,
-      "detail": ""
+      "detail": "running 1200px"
     },
     {
       "name": "3D carrega na primeira interação",
@@ -315,19 +315,14 @@
       "detail": "scrollWidth=320"
     },
     {
-      "name": "sem rolagem horizontal em 390px",
-      "ok": true,
-      "detail": "scrollWidth=390"
-    },
-    {
-      "name": "sem rolagem horizontal em 414px",
-      "ok": true,
-      "detail": "scrollWidth=414"
-    },
-    {
       "name": "sem rolagem horizontal em 360px",
       "ok": true,
       "detail": "scrollWidth=360"
+    },
+    {
+      "name": "sem rolagem horizontal em 390px",
+      "ok": true,
+      "detail": "scrollWidth=390"
     },
     {
       "name": "sem rolagem horizontal em 2560px",
@@ -335,19 +330,24 @@
       "detail": "scrollWidth=2560"
     },
     {
+      "name": "sem rolagem horizontal em 414px",
+      "ok": true,
+      "detail": "scrollWidth=414"
+    },
+    {
       "name": "sem rolagem horizontal em 1440px",
       "ok": true,
       "detail": "scrollWidth=1440"
     },
     {
-      "name": "sem rolagem horizontal em 1024px",
-      "ok": true,
-      "detail": "scrollWidth=1024"
-    },
-    {
       "name": "sem rolagem horizontal em 768px",
       "ok": true,
       "detail": "scrollWidth=768"
+    },
+    {
+      "name": "sem rolagem horizontal em 1024px",
+      "ok": true,
+      "detail": "scrollWidth=1024"
     },
     {
       "name": "páginas avulsas sem rolagem horizontal em 320 e 390px",

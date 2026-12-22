@@ -35,6 +35,12 @@ async function settle(page, max = 6000) {
   }
 }
 
+// "Rede quieta" não quer dizer que a página já ligou: em máquina ocupada (o CI)
+// o React assume depois. Espera a condição e, se ela não vier, quem reprova é o check.
+const ate = (page, fn, arg = null) => page.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
+const comOrigem = (m) =>
+  [...document.querySelectorAll('a[href*="wa.me"]:not([data-no-origin])')].every((a) => decodeURIComponent(a.href).includes(m));
+
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 // 1. Estrutura, SEO e erros de console (desktop)
@@ -180,6 +186,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
       const js = pedidos.slice(antes).filter((u) => u.endsWith(".js"));
       check("sem placa de vídeo: versão 2D, sem baixar o motor 3D", (await page.evaluate(() => document.documentElement.dataset.gfx)) === "seguro" && js.length === 0, js.join(" "));
       const fig = await ultimoPasso(page);
+      await ate(page, () => document.querySelector(".fig--main .fig__still")?.naturalWidth > 0);
       await page.waitForTimeout(700);
       const foto = await page.locator(".fig--main .fig__still").evaluate((i) => i.naturalWidth);
       check("versão 2D: a foto da peça montada aparece no último passo", fig === "running" && foto > 0 && (await opacidade(page, ".fig--main .fig__still")) > 0.9, `${fig} ${foto}px`);
@@ -260,6 +267,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${URL}?utm_source=instagram&utm_medium=bio`, { waitUntil: "networkidle" });
+  await ate(page, comOrigem, "[instagram/bio]");
   const hrefs = await page.$$eval('a[href*="wa.me"]:not([data-no-origin])', (as) => as.map((a) => decodeURIComponent(a.href)));
   check("todo link de WhatsApp carrega a origem", hrefs.length > 5 && hrefs.every((h) => h.includes("[instagram/bio]")), `${hrefs.length} links`);
   // Outra visita (aba nova): a origem da anterior não pode vazar para ela.
@@ -339,6 +347,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   check("nota tem canonical e imagem de compartilhamento própria", ogOk && canon.endsWith(links[0]), `${canon}`);
 
   await page.goto(`${abs(links[0].slice(1))}?utm_source=instagram&utm_medium=bio`, { waitUntil: "networkidle" });
+  await ate(page, comOrigem, "[instagram/bio]");
   const zap = decodeURIComponent((await page.locator(".partilha__zap").getAttribute("href")) || "");
   const ctaUtm = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem vai para a conversa com a Autark, não para o link de mandar a um amigo", ctaUtm.includes("[instagram/bio]") && !zap.includes("["));
@@ -346,6 +355,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   // A origem de entrada acompanha a visita: entra pela home com UTM, abre uma nota.
   await page.goto(`${URL}?utm_source=linkedin&utm_medium=post`, { waitUntil: "networkidle" });
   await page.goto(abs(links[1].slice(1)), { waitUntil: "networkidle" });
+  await ate(page, comOrigem, "[linkedin/post]");
   const ctaDepois = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem da entrada segue na nota aberta depois", ctaDepois.includes("[linkedin/post]"));
 
@@ -461,8 +471,7 @@ await Promise.all([320, 360, 390, 414, 768, 1024, 1440, 2560].map(async (w) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
-  // A rede quieta não garante que a página já ligou: espera o palco responder.
-  await page.waitForFunction(() => document.getElementById("stage")?.dataset.motion, null, { timeout: 8000 }).catch(() => {});
+  await ate(page, () => document.getElementById("stage")?.dataset.motion);
   const motion = await page.locator("#stage").getAttribute("data-motion");
   const toggle = await page.locator(".fig__motion").isVisible();
   check("movimento reduzido: montagem estática com botão para animar", motion === "static" && toggle, motion);
