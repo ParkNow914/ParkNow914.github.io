@@ -15,7 +15,11 @@ export const machine = {
   current: -1,
   pointerX: 0,
   pointerY: 0,
+  /** O cursor é um mouse e está sobre a página (liga a lente). */
+  mouse: false,
   reduced: false,
+  /** Botão "ver a peça real / ver o desenho". */
+  invert: false,
   live: false,
 };
 

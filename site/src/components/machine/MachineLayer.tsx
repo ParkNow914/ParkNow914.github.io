@@ -1,86 +1,104 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
-import { Machine, type OverlayRefs } from "./Montagem";
-import { machine } from "./store";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { PARTS } from "@/content/site";
 import { reducedMotion } from "@/lib/motion";
+import { Motor } from "./motor";
+import type { Nivel } from "./perfil";
+import { machine } from "./store";
 
-// Um canvas fixo do tamanho da janela, por cima do conteúdo e sem capturar
-// clique. A máquina se desenha dentro do "slot" do DOM que estiver ativo, então
-// o mesmo objeto desliza da capa para a bancada de montagem sem trocar de cena.
-export default function MachineLayer() {
-  const overlay = useRef<OverlayRefs>({ svg: null, balloons: [], tag: null });
-  const [active, setActive] = useState(true);
-  const [lite] = useState(() => window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
+type Props = {
+  nivel: Exclude<Nivel, "seguro">;
+  /** No desktop a figura é uma só e fica presa: o canvas mora dentro dela. */
+  alvo: HTMLElement | null;
+  aoPerder: () => void;
+};
+
+// O canvas e as anotações em SVG por cima dele. No desktop os dois ocupam só a
+// moldura da Fig. 1 (metade da tela, metade da memória de vídeo). No celular
+// ocupam a janela, porque a peça desliza da capa para a figura fixa sem trocar
+// de cena. Nunca capturam toque nem clique.
+export default function MachineLayer({ nivel, alvo, aoPerder }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const baloes = useRef<(SVGGElement | null)[]>([]);
+  const etiqueta = useRef<SVGGElement>(null);
+  const lente = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const c = canvas.current;
+    if (!c || !svg.current) return;
+    const raiz = document.documentElement;
     machine.reduced = reducedMotion();
-    const onMq = () => {
-      machine.reduced = reducedMotion();
-    };
-    mq.addEventListener("change", onMq);
 
-    const onMove = (e: PointerEvent) => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const aoMudar = () => {
+      machine.reduced = reducedMotion();
+      window.dispatchEvent(new Event("autark:figura"));
+    };
+    const aoMover = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      machine.mouse = true;
       machine.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
       machine.pointerY = (e.clientY / window.innerHeight) * 2 - 1;
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
+    const aoSair = () => {
+      machine.mouse = false;
+      window.dispatchEvent(new Event("autark:figura"));
+    };
+    // A placa pode sumir no meio da visita (driver reiniciou, celular apertado
+    // de memória). Volta o pôster na hora; quem decide religar é o MachineMount.
+    const perdeu = (e: Event) => {
+      e.preventDefault();
+      aoPerder();
+    };
+    mq.addEventListener("change", aoMudar);
+    window.addEventListener("pointermove", aoMover, { passive: true });
+    document.documentElement.addEventListener("mouseleave", aoSair);
+    c.addEventListener("webglcontextlost", perdeu);
 
-    // Fora da área da figura o canvas para de desenhar: bateria e GPU agradecem.
-    const stage = document.getElementById("stage");
-    let io: IntersectionObserver | undefined;
-    if (stage) {
-      io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: "120px 0px" });
-      io.observe(stage);
+    let motor: Motor | null = null;
+    try {
+      motor = new Motor(
+        c,
+        { svg: svg.current, baloes: baloes.current, etiqueta: etiqueta.current, lente: lente.current },
+        nivel,
+        () => {
+          machine.live = true;
+          raiz.classList.add("fig-ready");
+        },
+      );
+    } catch (erro) {
+      console.warn("Fig. 1 em 3D indisponível, fica a versão desenhada.", erro);
+      aoPerder();
     }
 
     return () => {
-      mq.removeEventListener("change", onMq);
-      window.removeEventListener("pointermove", onMove);
-      io?.disconnect();
-      document.documentElement.classList.remove("fig-ready");
+      mq.removeEventListener("change", aoMudar);
+      window.removeEventListener("pointermove", aoMover);
+      document.documentElement.removeEventListener("mouseleave", aoSair);
+      c.removeEventListener("webglcontextlost", perdeu);
+      machine.live = false;
+      raiz.classList.remove("fig-ready");
+      motor?.destruir();
     };
-  }, []);
+  }, [nivel, aoPerder]);
 
-  return (
-    <div className="fig-layer" aria-hidden="true" data-active={active}>
-      <Canvas
-        // O R3F põe pointer-events: auto no invólucro; aqui a figura é só
-        // imagem, e o canvas fixo por cima da página não pode roubar cliques.
-        style={{ pointerEvents: "none" }}
-        eventSource={undefined}
-        frameloop={active ? "always" : "never"}
-        dpr={lite ? [1, 1.25] : [1, 1.75]}
-        // Ortográfica com zoom 1: uma unidade do mundo é um pixel da tela, então a
-        // figura cabe na moldura do DOM sem conta de perspectiva.
-        orthographic
-        camera={{ position: [0, 0, 500], zoom: 1, near: 1, far: 2000 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.NoToneMapping;
-          machine.live = true;
-          requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("fig-ready")));
-        }}
-      >
-        <Machine overlay={overlay} lite={lite} />
-      </Canvas>
-      <svg
-        className="fig-overlay"
-        ref={(el) => {
-          overlay.current.svg = el;
-        }}
-      >
+  const camada = (
+    <div className={`fig-layer ${alvo ? "fig-layer--presa" : ""}`} aria-hidden="true">
+      <canvas ref={canvas} className="fig-canvas" />
+      <svg className="fig-overlay" ref={svg}>
+        <g ref={lente} opacity="0" className="fig-lente">
+          <circle r="100" />
+          <path d="M-100 0h-13M100 0h13M0-100v-13M0 100v13" />
+        </g>
         {PARTS.map((p) => (
           <g
             key={p.n}
             opacity="0"
             ref={(el) => {
-              overlay.current.balloons[p.n] = el;
+              baloes.current[p.n] = el;
             }}
           >
             <line className="fig-leader" x1="0" y1="0" x2="0" y2="0" />
@@ -90,12 +108,7 @@ export default function MachineLayer() {
             </text>
           </g>
         ))}
-        <g
-          opacity="0"
-          ref={(el) => {
-            overlay.current.tag = el;
-          }}
-        >
+        <g opacity="0" ref={etiqueta}>
           <line className="fig-leader" x1="4" y1="-4" x2="30" y2="-30" />
           <g transform="translate(30 -46)">
             <rect className="fig-tag" x="0" y="0" width="104" height="24" />
@@ -108,4 +121,5 @@ export default function MachineLayer() {
       </svg>
     </div>
   );
+  return alvo ? createPortal(camada, alvo) : camada;
 }

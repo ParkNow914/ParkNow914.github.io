@@ -49,6 +49,8 @@ createServer((req, res) => {
   const hit = [base, join(base, "index.html"), `${base}.html`].find(isFile);
   const file = hit || join(root, "404.html");
   res.writeHead(hit ? 200 : 404, { "Content-Type": TYPES[extname(file)] || "application/octet-stream" });
-  if (req.method === "HEAD") res.end();
+  // Pasta sem 404.html (capturas, build pela metade): responde vazio em vez de
+  // derrubar o servidor com um ENOENT sem dono.
+  if (req.method === "HEAD" || !isFile(file)) res.end();
   else createReadStream(file).pipe(res);
 }).listen(port, () => console.log(`servindo ${root} em http://localhost:${port}/`));

@@ -510,6 +510,64 @@ a {
   object-fit: contain;
 }
 
+/* Lente de detalhe: o círculo que o desenho técnico usa para ampliar um ponto. */
+.fig-lente {
+  fill: none;
+  stroke: var(--grafite);
+  stroke-width: 1.5;
+}
+.fig-lente * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Troca entre desenho e peça real: só existe com a cena 3D no ar. */
+.fig__troca {
+  position: absolute;
+  top: 82px;
+  left: 44px;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 12px 4px;
+  border: var(--traco) solid var(--grafite);
+  background: var(--ground);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: var(--f-label);
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.fig-ready .fig__troca {
+  display: inline-flex;
+}
+.fig__troca:hover {
+  background: var(--grafite);
+  color: var(--papel);
+}
+.stage[data-motion="static"] .fig__troca {
+  top: 124px;
+}
+
+/* Sem 3D: o desenho dá lugar à foto da peça montada no último passo. */
+.fig__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+.fig[data-fig="running"] .fig__still {
+  opacity: 1;
+}
+[data-gfx="seguro"] .fig[data-fig="running"] .fig__poster {
+  opacity: 0;
+}
+
 /* --- §1 montagem: passos e lista de peças ------------------------------ */
 
 .balloon {
@@ -1248,18 +1306,32 @@ body:has(main:is(.notas-pag, .nota-pag, .sis, .juridico, .nf)) {
 
 /* O pôster ocupa a mesma área interna que a cena usa (data-pad do slot), para
    o 3D cair exatamente por cima dele. */
-.fig--main .fig__poster {
+.fig--main :is(.fig__poster, .fig__still) {
   top: 84px;
   bottom: 128px;
   height: calc(100% - 212px);
 }
-.fig--inline .fig__poster {
+.fig--inline :is(.fig__poster, .fig__still) {
   top: 10px;
   bottom: 72px;
   height: calc(100% - 82px);
 }
 @media (max-width: 960px) {
-  .fig--main .fig__poster {
+  .fig__troca,
+  .stage[data-motion="static"] .fig__troca {
+    top: auto;
+    left: auto;
+    right: var(--gutter);
+    bottom: 34px;
+    min-height: 44px;
+  }
+  .fig--inline .fig__troca {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    bottom: auto;
+  }
+  .fig--main :is(.fig__poster, .fig__still) {
     top: 62px;
     bottom: 64px;
     height: calc(100% - 126px);
