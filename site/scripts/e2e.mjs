@@ -114,16 +114,6 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const focusBack = await page.evaluate(() => document.activeElement?.classList.contains("rh__index"));
   check("índice abre, fecha com Esc e devolve o foco", tocOpen && tocClosed && focusBack);
 
-  // Montagem da Fig. 1: o 3D liga na interação e a montagem acompanha o scroll
-  await page.mouse.move(700, 400);
-  await page.waitForFunction(() => document.documentElement.classList.contains("fig-ready"), null, { timeout: 30000 }).catch(() => {});
-  check("3D carrega na primeira interação", await page.evaluate(() => document.documentElement.classList.contains("fig-ready")));
-  await page.evaluate(() => document.querySelector('[data-step="5"]').scrollIntoView({ block: "center" }));
-  await settle(page);
-  await page.waitForFunction(() => document.querySelector(".fig--main")?.getAttribute("data-fig") === "running", null, { timeout: 8000 }).catch(() => {});
-  const figState = await page.locator(".fig--main").getAttribute("data-fig");
-  check("montagem chega a OPERANDO no último passo", figState === "running", figState);
-
   // Imagens: todo arquivo carregou
   await page.evaluate(async () => {
     for (const img of document.images) img.loading = "eager";
@@ -134,6 +124,115 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   check("nenhum request falhou", failed.length === 0, failed.slice(0, 3).join(" "));
   check("nenhum erro no console", errors.length === 0, errors.slice(0, 2).join(" | "));
   await ctx.close();
+}
+
+// 1b. Fig. 1: qualidade conforme a placa, versão 2D, placa perdida e celular.
+// Aqui a placa é simulada por software, então o 3D é pedido por ?grafico=.
+{
+  const figura = async (query, opt = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opt });
+    const page = await ctx.newPage();
+    const pedidos = [];
+    page.on("request", (r) => pedidos.push(r.url()));
+    await page.addInitScript(() => {
+      window.__desenhos = 0;
+      for (const n of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
+        const f = WebGL2RenderingContext.prototype[n];
+        WebGL2RenderingContext.prototype[n] = function (...a) {
+          window.__desenhos++;
+          return f.apply(this, a);
+        };
+      }
+    });
+    await page.goto(`${URL}${query}`, { waitUntil: "networkidle" });
+    const antes = pedidos.length;
+    await page.mouse.move(700, 400);
+    await page.mouse.move(705, 400);
+    await page
+      .waitForFunction(() => document.documentElement.classList.contains("fig-ready") || document.documentElement.dataset.gfx === "seguro", null, { timeout: 45000 })
+      .catch(() => {});
+    return { ctx, page, antes, pedidos };
+  };
+  const ultimoPasso = async (page) => {
+    await page.evaluate(() => document.querySelector('[data-step="5"]').scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector(".fig--main")?.getAttribute("data-fig") === "running", null, { timeout: 15000 }).catch(() => {});
+    return page.locator(".fig--main").getAttribute("data-fig");
+  };
+  const opacidade = (page, sel) => page.locator(sel).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  await Promise.all([
+    (async () => {
+      const { ctx, page, antes, pedidos } = await figura("");
+      const js = pedidos.slice(antes).filter((u) => u.endsWith(".js"));
+      check("sem placa de vídeo: versão 2D, sem baixar o motor 3D", (await page.evaluate(() => document.documentElement.dataset.gfx)) === "seguro" && js.length === 0, js.join(" "));
+      const fig = await ultimoPasso(page);
+      await page.waitForTimeout(700);
+      const foto = await page.locator(".fig--main .fig__still").evaluate((i) => i.naturalWidth);
+      check("versão 2D: a foto da peça montada aparece no último passo", fig === "running" && foto > 0 && (await opacidade(page, ".fig--main .fig__still")) > 0.9, `${fig} ${foto}px`);
+      await ctx.close();
+    })(),
+    (async () => {
+      const { ctx, page } = await figura("?grafico=economia");
+      check("3D carrega na primeira interação", await page.evaluate(() => document.documentElement.classList.contains("fig-ready")));
+      const troca = page.locator(".fig--main .fig__troca");
+      await troca.click();
+      check("botão troca desenho por peça real", (await troca.textContent()) === "Ver o desenho", await troca.textContent());
+      const fig = await ultimoPasso(page);
+      check("montagem chega a OPERANDO no último passo", fig === "running", fig);
+      // Parada, a cena não desenha: é a bateria do visitante.
+      // Placa emulada demora a assentar: vale o primeiro segundo inteiro sem desenho.
+      let gasto = -1;
+      for (let i = 0; i < 20 && gasto !== 0; i++) {
+        const n0 = await page.evaluate(() => window.__desenhos);
+        await page.waitForTimeout(1000);
+        gasto = (await page.evaluate(() => window.__desenhos)) - n0;
+      }
+      check("cena parada não gasta placa de vídeo", gasto === 0, `${gasto} chamadas em 1 s`);
+      await page.evaluate(() => document.querySelector(".fig-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+      await page.waitForTimeout(700);
+      const visivel = Math.max(await opacidade(page, ".fig--main .fig__poster"), await opacidade(page, ".fig--main .fig__still").catch(() => 0));
+      check("placa perdida no meio da visita: a figura 2D assume", visivel > 0.9, `opacidade ${visivel}`);
+      await ctx.close();
+    })(),
+    (async () => {
+      const ruins = [];
+      for (const [width, height] of [[360, 740], [768, 1024]]) {
+        const { ctx, page } = await figura("", { viewport: { width, height } });
+        for (const passo of [1, 2, 4]) {
+          // O texto do passo cruza a figura presa: ele tem de passar por baixo.
+          const por = await page.evaluate((n) => {
+            const t = document.querySelector(`[data-step="${n}"] .step__title`);
+            const f = document.querySelector(".fig--main").getBoundingClientRect();
+            window.scrollBy({ top: t.getBoundingClientRect().top - (f.height * 0.5 + 56), behavior: "instant" });
+            const r = t.getBoundingClientRect();
+            const fig = document.querySelector(".fig--main");
+            fig.style.pointerEvents = "auto";
+            const el = document.elementFromPoint(r.left + 20, r.top + 12);
+            fig.style.pointerEvents = "";
+            return Boolean(el?.closest(".fig--main"));
+          }, passo);
+          if (!por) ruins.push(`${width}px passo ${passo + 1}`);
+        }
+        await ctx.close();
+      }
+      check("celular e tablet: o texto dos passos passa por baixo da figura", ruins.length === 0, ruins.join(", "));
+    })(),
+    (async () => {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      await page.goto(URL, { waitUntil: "load" });
+      const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+      const scripts = csp.split(";").find((d) => d.trim().startsWith("script-src")) || "";
+      const rodou = await page.evaluate(() => {
+        const s = document.createElement("script");
+        s.textContent = "window.__invadiu = 1";
+        document.body.append(s);
+        return Boolean(window.__invadiu);
+      });
+      check("CSP barra script injetado na página", !scripts.includes("unsafe-inline") && scripts.includes("sha256-") && !rodou);
+      await ctx.close();
+    })(),
+  ]);
 }
 
 // 2. Origem da conversa: UTM carimbada nos links do WhatsApp
@@ -313,15 +412,15 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   await ctx.close();
 }
 
-// 4. Sem rolagem horizontal em 7 larguras
-for (const w of [320, 360, 390, 414, 768, 1024, 1440]) {
+// 4. Sem rolagem horizontal em 8 larguras
+await Promise.all([320, 360, 390, 414, 768, 1024, 1440, 2560].map(async (w) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
   const sw = await page.evaluate(() => document.documentElement.scrollWidth);
   check(`sem rolagem horizontal em ${w}px`, sw <= w, `scrollWidth=${sw}`);
   await ctx.close();
-}
+}));
 {
   const largos = [];
   for (const w of [320, 390]) {
