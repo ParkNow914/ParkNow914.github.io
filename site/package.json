@@ -13,6 +13,7 @@
     "pretypecheck": "node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit",
     "e2e": "node scripts/e2e.mjs",
+    "checar": "node scripts/checar-paginas.mjs ../_site",
     "og:notas": "node scripts/og-notas.mjs",
     "og:paginas": "node scripts/og-paginas.mjs",
     "cerebro:real": "node scripts/cerebro-real.mjs",
