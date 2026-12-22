@@ -1,0 +1,77 @@
+{
+  "estresse": {
+    "cpu-4x": {
+      "load": 783,
+      "vivo": "viva",
+      "gfx": "alto",
+      "fps": 180,
+      "p95ms": 5.6,
+      "chamadas": 0,
+      "triangulos": 0,
+      "texturas": 8,
+      "fig": "running",
+      "console": [],
+      "falhas": []
+    },
+    "cpu-6x": {
+      "load": 1089,
+      "vivo": "viva",
+      "gfx": "alto",
+      "fps": 180,
+      "p95ms": 5.6,
+      "chamadas": 0,
+      "triangulos": 0,
+      "texturas": 8,
+      "fig": "running",
+      "console": [],
+      "falhas": []
+    },
+    "rede-lenta": {
+      "load": 1752,
+      "vivo": "viva",
+      "gfx": "alto",
+      "console": [],
+      "falhas": []
+    },
+    "movimento-reduzido": {
+      "load": 268,
+      "vivo": "viva",
+      "gfx": "ultra",
+      "parado": {
+        "fps": 180,
+        "p95ms": 5.7,
+        "chamadas": 0,
+        "triangulos": 0,
+        "texturas": 8
+      },
+      "console": [],
+      "falhas": []
+    },
+    "sem-webgl": {
+      "load": 278,
+      "vivo": "2d",
+      "gfx": "seguro",
+      "console": [],
+      "falhas": []
+    },
+    "sem-webgl-celular": {
+      "load": 273,
+      "vivo": "2d",
+      "gfx": "seguro",
+      "console": [],
+      "falhas": []
+    },
+    "contexto-perdido": {
+      "load": 228,
+      "vivo": "viva",
+      "gfx": "seguro",
+      "perdeu": true,
+      "posterVisivel": true,
+      "cenaViva": false,
+      "console": [
+        "warning: THREE.WebGLRenderer: WEBGL_lose_context extension not supported."
+      ],
+      "falhas": []
+    }
+  }
+}

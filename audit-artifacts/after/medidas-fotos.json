@@ -1,0 +1,52 @@
+{
+  "fotos": [
+    {
+      "tela": "ultrawide-2560x1440",
+      "vivo": "viva",
+      "scrollWidth": 2560,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    },
+    {
+      "tela": "desktop-1440x900",
+      "vivo": "viva",
+      "scrollWidth": 1440,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    },
+    {
+      "tela": "laptop-1280x720",
+      "vivo": "viva",
+      "scrollWidth": 1280,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    },
+    {
+      "tela": "tablet-768x1024",
+      "vivo": "viva",
+      "scrollWidth": 768,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    },
+    {
+      "tela": "mobile-390x844",
+      "vivo": "viva",
+      "scrollWidth": 390,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    },
+    {
+      "tela": "mobile-360x740",
+      "vivo": "viva",
+      "scrollWidth": 360,
+      "vaza": false,
+      "console": [],
+      "falhas": []
+    }
+  ]
+}

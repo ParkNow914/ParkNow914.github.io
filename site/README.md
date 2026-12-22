@@ -63,6 +63,7 @@ scripts/
   e2e.mjs           testes de ponta a ponta
   csp.mjs           escreve a CSP com o hash dos scripts de cada página (roda no fim do build)
   cerebro-real.mjs  fotografa a peça montada para a versão 2D: rode se mudar modelo, luz ou material
+  checar-paginas.mjs CSP, charset, links e fontes de todas as páginas do site montado
   auditoria.mjs     capturas em 6 telas, GPU, movimento e estresse: `npm run auditoria -- <url> <pasta>`
 public/
   projetos/         prints reais dos sistemas, cada um com uma cópia de 640 px (-640.webp)
@@ -127,7 +128,7 @@ DESIGN.md           sistema visual: tokens, tipografia, componentes e regras
 - **Celular:** o LCP simulado da home é 2,8 s, mas o medido num navegador de verdade é de
   0,4 a 0,8 s. A simulação soma ao caminho crítico as duas fontes com preload e o
   JavaScript do framework, em 4G lenta.
-- **E2E:** 70 checagens no domínio montado (`scripts/e2e.mjs --landings`). Cobre estrutura,
+- **E2E:** 71 checagens no domínio montado (`scripts/e2e.mjs --landings`). Cobre estrutura,
   JSON-LD, favicons, ilhas estáticas, calculadora, ordem de serviço, índice, montagem até
   OPERANDO, UTM, página sem JS, links da home anterior, 404, landings, `security.txt`,
   notas, páginas de sistema, Vale do Paraíba, privacidade, 7 larguras sem rolagem

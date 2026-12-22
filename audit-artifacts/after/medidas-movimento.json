@@ -1,0 +1,58 @@
+{
+  "movimento": {
+    "desktop-1440": {
+      "fps": 179.3,
+      "p95ms": 5.7,
+      "piorMs": 11.2,
+      "chamadas": 42,
+      "triangulos": 34258,
+      "nivel": "ultra"
+    },
+    "ultrawide-2560": {
+      "fps": 180,
+      "p95ms": 5.7,
+      "piorMs": 5.7,
+      "chamadas": 42,
+      "triangulos": 34257,
+      "nivel": "ultra"
+    },
+    "celular-3x": {
+      "fps": 180,
+      "p95ms": 5.7,
+      "piorMs": 5.7,
+      "chamadas": 42,
+      "triangulos": 34257,
+      "nivel": "alto"
+    },
+    "celular-3x-cpu-4x": {
+      "fps": 99.7,
+      "p95ms": 16.7,
+      "piorMs": 16.8,
+      "chamadas": 42,
+      "triangulos": 34309,
+      "nivel": "alto"
+    },
+    "celular-3x-cpu-6x": {
+      "fps": 59.8,
+      "p95ms": 27.7,
+      "piorMs": 38.9,
+      "chamadas": 42,
+      "triangulos": 34385,
+      "nivel": "alto"
+    }
+  },
+  "regulador": {
+    "de": "ultra",
+    "para": "economia"
+  },
+  "memoria": {
+    "antes": {
+      "mb": 7.5,
+      "texturas": 24
+    },
+    "depois": {
+      "mb": 8.2,
+      "texturas": 72
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "fotos": [
+    {
+      "tela": "ultrawide-2560x1440",
+      "vivo": true,
+      "scrollWidth": 2560,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    {
+      "tela": "desktop-1440x900",
+      "vivo": true,
+      "scrollWidth": 1440,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    {
+      "tela": "laptop-1280x720",
+      "vivo": true,
+      "scrollWidth": 1280,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    {
+      "tela": "tablet-768x1024",
+      "vivo": true,
+      "scrollWidth": 768,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    {
+      "tela": "mobile-390x844",
+      "vivo": true,
+      "scrollWidth": 390,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    {
+      "tela": "mobile-360x740",
+      "vivo": true,
+      "scrollWidth": 360,
+      "vaza": false,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    }
+  ]
+}

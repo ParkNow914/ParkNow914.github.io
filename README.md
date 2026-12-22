@@ -98,7 +98,7 @@ Medido pela CI em 26/11/2026. No celular, o LCP simulado da home é 2,8 s; num n
 
 | Workflow | Quando | O que garante |
 |---|---|---|
-| Publicar | push, PR | build, 70 testes de ponta a ponta no site montado, publicação e aviso aos buscadores (IndexNow) |
+| Publicar | push, PR | build, 71 testes de ponta a ponta no site montado, publicação e aviso aos buscadores (IndexNow) |
 | Qualidade | push, PR, segunda 09:00 UTC | HTML e CSS das landings, referências locais, links externos, Lighthouse desktop e mobile na home, no 404 e nas landings |
 | Notas agendadas | 11:00 UTC (08:00 em Brasília) | copia do calendário privado a nota do dia, gera a imagem e chama o Publicar |
 | Disponibilidade | 09:00 e 21:00 UTC | a home responde com a frase da marca, as 4 landings, o `security.txt` e as 3 demos respondem, o certificado não está vencendo. Se algo cair, abre uma issue, e ela fecha sozinha quando tudo volta |

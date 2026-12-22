@@ -1,0 +1,85 @@
+{
+  "estresse": {
+    "cpu-4x": {
+      "load": 2003,
+      "vivo": "viva",
+      "gfx": null,
+      "fps": 171,
+      "p95ms": 5.7,
+      "chamadas": 58,
+      "triangulos": 8621,
+      "texturas": 4,
+      "fig": "running",
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    "cpu-6x": {
+      "load": 1440,
+      "vivo": "viva",
+      "gfx": null,
+      "fps": 170,
+      "p95ms": 11,
+      "chamadas": 58,
+      "triangulos": 8621,
+      "texturas": 4,
+      "fig": "running",
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    "rede-lenta": {
+      "load": 5204,
+      "vivo": "viva",
+      "gfx": null,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    "movimento-reduzido": {
+      "load": 509,
+      "vivo": "viva",
+      "gfx": null,
+      "parado": {
+        "fps": 180,
+        "p95ms": 5.7,
+        "chamadas": 58,
+        "triangulos": 8644,
+        "texturas": 4
+      },
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    },
+    "sem-webgl": {
+      "load": 488,
+      "vivo": "",
+      "gfx": null,
+      "console": [],
+      "falhas": []
+    },
+    "sem-webgl-celular": {
+      "load": 316,
+      "vivo": "",
+      "gfx": null,
+      "console": [],
+      "falhas": []
+    },
+    "contexto-perdido": {
+      "load": 524,
+      "vivo": "viva",
+      "gfx": null,
+      "perdeu": true,
+      "posterVisivel": false,
+      "cenaViva": true,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "falhas": []
+    }
+  }
+}
