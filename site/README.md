@@ -33,7 +33,14 @@ src/
   components/
     Stage.tsx         capa + §1 (montagem) com a Fig. 1 e o quadro de legenda
     StageDriver.tsx   liga o scroll dos passos ao progresso da montagem
-    machine/          cena 3D: Montagem.tsx (Three.js), modelo.json, carregamento adiado
+    Acabamento.tsx    botão que troca a máquina entre desenho e peça real
+    machine/          cena 3D da Fig. 1, em Three.js direto:
+      MachineMount    decide quando carregar e o que fazer se a placa falhar
+      perfil.ts       nível de qualidade: palpite pela placa, correção pelo tempo de quadro
+      motor.ts        câmera, luz, lente e laço que só desenha quando algo muda
+      pecas.ts        geometria de cada peça e os detalhes que só existem na versão real
+      materiais.ts    a passagem do traço à matéria, em shader
+      modelo.json     medidas, as mesmas do pôster
     Manual.tsx        régua, legenda (Folio) e cabeçalho de seção de cada prancha
     Simbolo.tsx       os 10 símbolos geométricos dos sistemas (SYS-01 a SYS-10)
     Sections.tsx      §2 a §10 e o colofão
@@ -54,6 +61,10 @@ scripts/
   og-paginas.mjs    imagens dos sistemas, das páginas avulsas e das landings (npm run og:paginas)
   serve.mjs         servidor estático que imita o GitHub Pages
   e2e.mjs           testes de ponta a ponta
+  csp.mjs           escreve a CSP com o hash dos scripts de cada página (roda no fim do build)
+  cerebro-real.mjs  fotografa a peça montada para a versão 2D: rode se mudar modelo, luz ou material
+  checar-paginas.mjs CSP, charset, links e fontes de todas as páginas do site montado
+  auditoria.mjs     capturas em 6 telas, GPU, movimento e estresse: `npm run auditoria -- <url> <pasta>`
 public/
   projetos/         prints reais dos sistemas, cada um com uma cópia de 640 px (-640.webp)
   marca/            logo, foto, ícones, imagem de compartilhamento (og-prancha.png)
@@ -117,7 +128,7 @@ DESIGN.md           sistema visual: tokens, tipografia, componentes e regras
 - **Celular:** o LCP simulado da home é 2,8 s, mas o medido num navegador de verdade é de
   0,4 a 0,8 s. A simulação soma ao caminho crítico as duas fontes com preload e o
   JavaScript do framework, em 4G lenta.
-- **E2E:** 61 checagens no domínio montado (`scripts/e2e.mjs --landings`). Cobre estrutura,
+- **E2E:** 71 checagens no domínio montado (`scripts/e2e.mjs --landings`). Cobre estrutura,
   JSON-LD, favicons, ilhas estáticas, calculadora, ordem de serviço, índice, montagem até
   OPERANDO, UTM, página sem JS, links da home anterior, 404, landings, `security.txt`,
   notas, páginas de sistema, Vale do Paraíba, privacidade, 7 larguras sem rolagem
@@ -132,3 +143,15 @@ fica fora do git porque se refaz a cada rodada.
 Este app é a home de um repositório maior. Push na `main` compila, monta o domínio com as
 landings e publica no GitHub Pages depois dos testes. O passo a passo está no
 [README da raiz](../README.md).
+
+## Níveis da Fig. 1
+
+| Nível | Quando | O que muda |
+|---|---|---|
+| `ultra` | placa dedicada | até 2 px por ponto, sombra de 2048, verniz |
+| `alto` | desktop comum, celular bom | até 1,75, sombra de 1024, verniz |
+| `medio` | intermediário | até 1,5, sem verniz |
+| `economia` | aparelho fraco ou economia de dados | 1 px por ponto, sem sombra projetada, 30 quadros |
+| `seguro` | sem placa, placa emulada ou perdida | 2D: pôster e foto da peça. O Three.js nem é baixado |
+
+Force um nível com `/?grafico=medio`. O nível em uso fica em `<html data-gfx>`.

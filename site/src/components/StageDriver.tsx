@@ -16,6 +16,14 @@ import {
 
 // Liga o scroll dos passos de §1 ao progresso da montagem (A de 0 a 6) e
 // devolve o estado para o DOM: passo ativo, lista de peças, contadores e régua.
+/** Só escreve o que mudou: isto roda a cada quadro da montagem. */
+function marcar(el: HTMLElement, chave: string, valor: string) {
+  if (el.dataset[chave] !== valor) el.dataset[chave] = valor;
+}
+function escrever(el: HTMLElement, texto: string) {
+  if (el.textContent !== texto) el.textContent = texto;
+}
+
 export function StageDriver() {
   useEffect(() => {
     const stage = document.getElementById("stage");
@@ -40,14 +48,14 @@ export function StageDriver() {
       const idx = Math.min(STEP_COUNT - 1, Math.max(0, Math.floor(a)));
       const started = a > 0.02;
       steps.forEach((el, i) => {
-        el.dataset.state = !started ? "" : i < idx ? "done" : i === idx ? "now" : "";
+        marcar(el, "state", !started ? "" : i < idx ? "done" : i === idx ? "now" : "");
       });
       const now = started ? ASSEMBLY_PARTS[idx] ?? [] : [];
       rows.forEach((row) => {
         const n = Number(row.dataset.part);
         const ok = progressIn(a, WINDOWS[n]) >= 0.98;
         // A peça do passo atual fica em destaque o passo inteiro, mesmo já encaixada.
-        row.dataset.state = now.includes(n) ? "now" : ok ? "ok" : "";
+        marcar(row, "state", now.includes(n) ? "now" : ok ? "ok" : "");
       });
       const k = progressIn(a, TESTS_WINDOW);
       counts.forEach((el) => {
@@ -63,7 +71,7 @@ export function StageDriver() {
       // A régua conta o mesmo passo que a legenda mostra.
       const shown = state === "drawing" ? 0 : state === "running" ? STEP_COUNT : idx + 1;
       stepLabels.forEach((el) => {
-        el.textContent = `${shown}/${STEP_COUNT}`;
+        escrever(el, `${shown}/${STEP_COUNT}`);
       });
       // A legenda da figura repete o passo atual: no celular o texto do passo
       // pode estar sob a figura fixa, e o leitor nunca perde onde está.

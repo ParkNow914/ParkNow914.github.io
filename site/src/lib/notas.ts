@@ -214,7 +214,10 @@ export function dataLonga(iso: string) {
   return `${d} ${MESES[m - 1]} ${a}`;
 }
 
-/** Trechos inline: **negrito** e `código`, com escape antes, como no gerador de carrosséis. */
+/** Endereço nosso escrito no texto ("autarktech.com.br/lab"). No carrossel é só leitura; aqui dá para clicar. */
+const ENDERECO = /(^|[\s(])(autarktech\.com\.br|github\.com\/ParkNow914)(\/[\w-]+(?:\/[\w-]+)*)/g;
+
+/** Trechos inline: **negrito**, `código` e endereços nossos, com escape antes. */
 export function trechosHtml(t: string) {
   return t
     .replace(/&/g, "&amp;")
@@ -222,7 +225,11 @@ export function trechosHtml(t: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(ENDERECO, (_, antes, casa, caminho) => {
+      const barra = casa.startsWith("autark") ? "/" : "";
+      return `${antes}<a class="nota__link" href="https://${casa}${caminho}${barra}">${casa}${caminho}</a>`;
+    });
 }
 
 /** Texto sem marcação, para meta description e JSON-LD. */

@@ -6,7 +6,7 @@ import { Enhance } from "@/components/Enhance";
 import { Icon } from "@/components/Icon";
 import { Bloco, Chamada, Trilha } from "@/components/Paginas";
 import { FIELD, FREELAS, INSTALL, SITE_URL, VALE, WHATSAPP } from "@/content/site";
-import { AREA_ATENDIDA } from "@/content/jsonld";
+import { AREA_ATENDIDA, ldTexto } from "@/content/jsonld";
 
 const titulo = "Sistemas e automação para negócios do Vale do Paraíba";
 const descricao =
@@ -213,7 +213,7 @@ export default function ValePage() {
       </main>
       <Colophon capa="/#capa" />
       <Enhance />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldTexto(jsonLd) }} />
     </>
   );
 }

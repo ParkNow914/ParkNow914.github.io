@@ -3,6 +3,7 @@ import { Balloon, Icon } from "./Icon";
 import { Folio, LegacyAnchors, Regua, SectionHead, pageOf } from "./Manual";
 import { StageDriver } from "./StageDriver";
 import { MotionToggle } from "./MotionToggle";
+import { Acabamento } from "./Acabamento";
 
 // O pôster é o mesmo desenho da cena em vista explodida, gerado em SVG por
 // scripts/cerebro-poster.mjs: aparece antes do 3D, sem WebGL e sem JavaScript.
@@ -20,8 +21,9 @@ function FigFrame({ inline }: { inline?: boolean }) {
       data-machine-slot
       data-pad={inline ? "10 72" : "84 128"}
       data-pad-sm={inline ? "10 72" : "62 64"}
+      data-pad-low={inline ? "10 72" : "6 6"}
       data-fig="drawing"
-      aria-label="Figura 1: o Cérebro Autark em desenho técnico, montado peça por peça conforme você rola a página."
+      aria-label="Figura 1: o Cérebro Autark, montado peça por peça conforme você rola a página. Cada peça começa como desenho técnico e vira objeto real quando encaixa."
     >
       <Poster />
       <span className="fig__mark fig__mark--tl" />
@@ -70,6 +72,7 @@ function FigFrame({ inline }: { inline?: boolean }) {
         <Icon name="arrow-down" size={14} /> Role para montar
       </p>
       {inline ? null : <MotionToggle />}
+      <Acabamento />
     </figure>
   );
 }

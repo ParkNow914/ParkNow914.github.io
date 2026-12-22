@@ -16,15 +16,15 @@ typography:
   display:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2.4rem, 1.2rem + 3.3vw, min(4.6rem, 7.2vh))"
-    fontWeight: 620
+    fontWeight: 850
     lineHeight: 1
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.018em"
   headline:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2rem, 1.3rem + 2.5vw, 3.6rem)"
-    fontWeight: 620
+    fontWeight: 800
     lineHeight: 1.02
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.012em"
   title:
     fontFamily: "Geologica, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem)"
@@ -117,7 +117,7 @@ O mundo substitui o folheto de xilogravura anterior e recusa, pelo contrato de d
 - Destaque por traço de 1,5px ou hachura a 45°, nunca por fundo de cor.
 - Geologica para títulos e texto; Sofia Sans Condensed em caixa alta só para a letra técnica.
 - Cantos retos, sem sombra, sem gradiente, sem glow.
-- 3D isométrico de traço, sem luz, textura nem pós-processamento.
+- 3D isométrico que nasce traço e vira peça real quando encaixa. É o único lugar do site com luz, material e sombra.
 
 ## Colors
 
@@ -155,8 +155,8 @@ O contrato de direção previa verde #0f7a55 e cota #6b7378; o build entregou os
 **Character:** Geologica é uma sans geométrica de traço técnico que segura tanto título quanto texto corrido; Sofia Sans Condensed é a letra de normógrafo da prancha, estreita e em caixa alta, que aparece só onde um desenho técnico escreveria.
 
 ### Hierarchy
-- **Display** (620, escala --fs-display, 1, -0,03em): o título da capa, até 14,5ch, com `text-wrap: balance`.
-- **Headline** (620, escala --fs-h2, 1,02, -0,03em): o título de cada prancha, até 18ch, com o marcador de detalhe ao lado. Mesmo peso e tracking nos títulos de nota e de página.
+- **Display** (850, escala --fs-display, 1, -0,018em): o título da capa, até 14,5ch, com `text-wrap: balance`.
+- **Headline** (800, escala --fs-h2, 1,02, -0,012em): o título de cada prancha, até 18ch, com o marcador de detalhe ao lado. Títulos de nota e de página usam 850. O peso forte é decisão de 22/12/2026: a versão em 620 foi comparada e recusada.
 - **Title** (600, escala --fs-h3 e equivalentes, -0,015em): títulos de bloco: passos da montagem, nomes de sistema nas fichas, modelos, cláusulas, perguntas. Números de leitura e preços também em Geologica 600 com algarismos tabulares.
 - **Body** (400, 1,0625rem, 1,62): texto corrido; ledes em grafite médio, até ~31em na capa.
 - **Label** (600 a 750, 0,66 a 0,86rem, 0,05 a 0,12em, caixa alta): cotas, legendas de figura, quadros de identificação, balões numerados, cabeçalhos da lista de peças, rótulos de campo, etiquetas de status e coordenadas da régua. A primeira célula do quadro (AUTARK) leva 750 e 0,12em.
@@ -226,7 +226,10 @@ Cabeçalho corrido como a faixa de título do desenho: papel, fio inferior de 1,
 ### Fig. 1: o Cérebro Autark (assinatura)
 Modelo 3D desenhado como desenho técnico.
 - **Câmera:** ortográfica isométrica com zoom 1, de modo que uma unidade do mundo é um pixel.
-- **Faces:** três tons de papel calculados pela normal (de #d3d9d6 a #f8faf9), sem textura, luz real, sombra nem pós-processamento.
+- **Desenho:** três tons de papel calculados pela normal (de #d3d9d6 a #f8faf9), arestas em traço, sem luz. É o estado inicial e o do pôster.
+- **Peça real:** alumínio escovado, anodizado grafite, latão, vidro e LED, com luz de estúdio e sombra no papel. Nenhuma textura é baixada: tudo sai de conta (`materiais.ts`). Detalhes como cabo, rosca e marca gravada só existem neste estado.
+- **Passagem:** hachura a 45°, a mesma da prancha, sobe pela peça logo depois do encaixe.
+- **Lente de detalhe:** um círculo de traço segue o mouse e inverte os dois estados onde passa. Sem mouse, passeia uma vez sozinha. O botão "Ver a peça real / Ver o desenho" faz o mesmo por teclado e toque.
 - **Arestas:** LineSegments2 de 1,6px fixos em tela, com as linhas escondidas removidas pela profundidade; cilindros ganham uma casca de contorno por dentro para fora.
 - **Montagem (a única coreografia com scrub):** o scroll de §1 leva as peças da vista explodida até o lugar ao longo das linhas de chamada; a peça do passo atual é traçada em verde (arestas e casca) com as faces levemente esverdeadas; o enquadramento aproxima conforme a máquina fecha; no último passo a lâmpada fica verde e a etiqueta OPERANDO aparece presa a ela. A linha da peça atual na lista de peças ganha hachura e balão verde.
 - **Reduced motion:** a máquina aparece montada e parada, com um botão para animar.
@@ -252,8 +255,9 @@ Cada número da capa leva por cima uma linha de cota (1px em cota, com traços d
 - **Don't** usar verde em código, numeração, rótulo, estrela, ícone de lista, ênfase de título ou selo de "recomendado".
 - **Don't** usar fundo cinza ou tingido como destaque.
 - **Don't** pôr rótulo, kicker, código ou data acima de um título.
-- **Don't** usar sombra, gradiente de cor, glow, canto arredondado ou deslocamento de "levantar" no hover.
+- **Don't** usar sombra, gradiente de cor, glow, canto arredondado ou deslocamento de "levantar" no hover (a peça real da Fig. 1 é a exceção).
 - **Don't** usar a cor de cota em texto.
 - **Don't** criar uma segunda coreografia com scrub além da montagem, nem bounce ou elastic.
-- **Don't** dar luz, textura, sombra ou pós-processamento ao 3D.
+- **Don't** levar luz, sombra ou material para fora da Fig. 1, nem pós-processamento (bloom, granulação) para dentro dela.
+- **Don't** mostrar a peça real antes do encaixe, a não ser pela lente ou pelo botão: a passagem do desenho para a coisa pronta é o argumento.
 - **Don't** usar o campo verde fora de §11 e do bloco final das páginas internas.

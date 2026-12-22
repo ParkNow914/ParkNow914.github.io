@@ -1,0 +1,363 @@
+{
+  "url": "http://localhost:3100/",
+  "date": "2026-12-22T22:48:09.434Z",
+  "passed": 71,
+  "total": 71,
+  "results": [
+    {
+      "name": "exatamente um h1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "JSON-LD com Person, ProfessionalService, WebSite e FAQPage",
+      "ok": true,
+      "detail": "FAQPage,Person,ProfessionalService,WebSite"
+    },
+    {
+      "name": "sem aggregateRating no JSON-LD",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "favicon .ico e SVG declarados no <head>",
+      "ok": true,
+      "detail": "/favicon.ico, /icon.svg"
+    },
+    {
+      "name": "12 seções endereçadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "10 fichas de sistema",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "6 depoimentos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "relatório de campo com 13 avaliações",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FAQ abre (details nativo na ilha estática)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "link interno do registro leva à ficha",
+      "ok": true,
+      "detail": "top=160"
+    },
+    {
+      "name": "calculadora recalcula ao mover a escala",
+      "ok": true,
+      "detail": "R$ 36.960 -> R$ 73.920"
+    },
+    {
+      "name": "CTA da calculadora leva o valor ao WhatsApp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ordem de serviço monta a mensagem do WhatsApp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "botão Enviar legível com o mouse em cima",
+      "ok": true,
+      "detail": "contraste 6.99"
+    },
+    {
+      "name": "índice abre, fecha com Esc e devolve o foco",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "todas as imagens carregam",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhum request falhou",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhum erro no console",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSP barra script injetado na página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sem placa de vídeo: versão 2D, sem baixar o motor 3D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "3D carrega na primeira interação",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "versão 2D: a foto da peça montada aparece no último passo",
+      "ok": true,
+      "detail": "running 1200px"
+    },
+    {
+      "name": "capa com os 9 balões e a lente de detalhe",
+      "ok": true,
+      "detail": "9 balões"
+    },
+    {
+      "name": "botão troca desenho por peça real",
+      "ok": true,
+      "detail": "Ver o desenho"
+    },
+    {
+      "name": "montagem chega a OPERANDO no último passo",
+      "ok": true,
+      "detail": "running"
+    },
+    {
+      "name": "cena parada não gasta placa de vídeo",
+      "ok": true,
+      "detail": "0 chamadas em 1 s"
+    },
+    {
+      "name": "celular e tablet: o texto dos passos passa por baixo da figura",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "placa perdida no meio da visita: a figura 2D assume",
+      "ok": true,
+      "detail": "opacidade 1"
+    },
+    {
+      "name": "todo link de WhatsApp carrega a origem",
+      "ok": true,
+      "detail": "9 links"
+    },
+    {
+      "name": "sem UTM, a mensagem fica intacta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sem JS: CTA do WhatsApp e fichas continuam",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "links antigos (#projetos, #contato, #faq, #calculadora) caem na seção certa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "endereço inexistente responde 404 com caminho de volta",
+      "ok": true,
+      "detail": "status 404"
+    },
+    {
+      "name": "landings e assets das landings respondem 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home mostra as 3 notas mais recentes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "índice das notas lista as notas publicadas",
+      "ok": true,
+      "detail": "46 notas"
+    },
+    {
+      "name": "nota tem um h1 e JSON-LD de artigo com trilha",
+      "ok": true,
+      "detail": "BlogPosting,BreadcrumbList"
+    },
+    {
+      "name": "CTA da nota leva o título dela para o WhatsApp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nota tem canonical e imagem de compartilhamento própria",
+      "ok": true,
+      "detail": "https://autarktech.com.br/notas/nem-todo-projeto-e-sistema/"
+    },
+    {
+      "name": "origem vai para a conversa com a Autark, não para o link de mandar a um amigo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "origem da entrada segue na nota aberta depois",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RSS lista todas as notas",
+      "ok": true,
+      "detail": "46 itens"
+    },
+    {
+      "name": "llms.txt responde para assistentes de IA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sitemap inclui as notas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chave do IndexNow publicada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notas sem erro no console",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cada ficha da home leva à página do sistema",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rodapé leva à política de privacidade",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "registro lista os 10 sistemas com página própria",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "página do sistema tem h1 e JSON-LD com trilha",
+      "ok": true,
+      "detail": "Bia BreadcrumbList,CreativeWork"
+    },
+    {
+      "name": "CTA do sistema leva o nome dele para o WhatsApp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "página do sistema lista as notas sobre ele",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "página do sistema tem imagem de compartilhamento própria",
+      "ok": true,
+      "detail": "https://autarktech.com.br/og/sistemas/bia.png"
+    },
+    {
+      "name": "Vale do Paraíba: 7 cidades na página e no JSON-LD",
+      "ok": true,
+      "detail": "7 cidades"
+    },
+    {
+      "name": "pacotes mostram os 3 preços fechados",
+      "ok": true,
+      "detail": "R$ 1.490 | R$ 1.990 + plano do AgendaZap | R$ 390 por mês"
+    },
+    {
+      "name": "produto pronto leva ao cadastro grátis",
+      "ok": true,
+      "detail": "https://agendazap-three.vercel.app/signup?utm_source=site&utm_medium=pacotes"
+    },
+    {
+      "name": "briefing monta o pedido no WhatsApp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "política de privacidade publicada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sitemap inclui sistemas, Vale, pacotes e privacidade",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landing leva à privacidade e tem imagem nova",
+      "ok": true,
+      "detail": "og 200"
+    },
+    {
+      "name": "páginas avulsas sem erro no console",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sem rolagem horizontal em 320px",
+      "ok": true,
+      "detail": "scrollWidth=320"
+    },
+    {
+      "name": "sem rolagem horizontal em 390px",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "name": "sem rolagem horizontal em 360px",
+      "ok": true,
+      "detail": "scrollWidth=360"
+    },
+    {
+      "name": "sem rolagem horizontal em 768px",
+      "ok": true,
+      "detail": "scrollWidth=768"
+    },
+    {
+      "name": "sem rolagem horizontal em 1440px",
+      "ok": true,
+      "detail": "scrollWidth=1440"
+    },
+    {
+      "name": "sem rolagem horizontal em 2560px",
+      "ok": true,
+      "detail": "scrollWidth=2560"
+    },
+    {
+      "name": "sem rolagem horizontal em 414px",
+      "ok": true,
+      "detail": "scrollWidth=414"
+    },
+    {
+      "name": "sem rolagem horizontal em 1024px",
+      "ok": true,
+      "detail": "scrollWidth=1024"
+    },
+    {
+      "name": "páginas avulsas sem rolagem horizontal em 320 e 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "movimento reduzido: montagem estática com botão para animar",
+      "ok": true,
+      "detail": "static"
+    }
+  ]
+}

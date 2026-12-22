@@ -40,25 +40,9 @@ export const metadata: Metadata = {
   referrer: "strict-origin-when-cross-origin",
 };
 
-// A CSP vai em <meta> porque o GitHub Pages não deixa configurar cabeçalhos.
-// Só em produção: o dev server do Next precisa de eval para o React Refresh.
-// Nenhuma origem de terceiros aparece aqui de propósito: o site vende LGPD, então
-// fonte, imagem e 3D saem todos do próprio domínio. `frame-ancestors` fica de
-// fora porque o navegador ignora essa diretiva quando ela vem por <meta>.
-const csp = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline'",
-  "connect-src 'self'",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "form-action 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+// A política de segurança (CSP) não aparece aqui de propósito: ela leva o hash de
+// cada script da página pronta, então quem escreve a <meta> é scripts/csp.mjs, no
+// fim do build. Pelo React ela seria recriada na hidratação, sem os hashes.
 
 export const viewport: Viewport = {
   themeColor: "#edf0ef",
@@ -68,7 +52,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${geologica.variable} ${sofia.variable}`}>
-      <head>{process.env.NODE_ENV === "production" ? <meta httpEquiv="Content-Security-Policy" content={csp} /> : null}</head>
       <body>
         <a className="skip" href="#conteudo">
           Pular para o conteúdo

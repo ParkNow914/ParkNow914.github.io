@@ -11,3 +11,7 @@ src/generated/
 
 # Estado local do servidor de decisão do impeccable
 .impeccable/questions/
+
+# Gerado sozinho pelo `next dev`
+/AGENTS.md
+/CLAUDE.md

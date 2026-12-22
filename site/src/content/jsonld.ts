@@ -18,8 +18,10 @@ export const jsonLdHome = [
   {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${SITE_URL}/#alisson`,
     name: "Alisson Santos",
     url: SITE_URL,
+    image: `${SITE_URL}/marca/foto-square.webp`,
     jobTitle: "Desenvolvedor full-stack, automação e IA",
     knowsAbout: [
       "Desenvolvimento web full-stack",
@@ -38,11 +40,12 @@ export const jsonLdHome = [
     ],
     email: `mailto:${EMAIL}`,
     sameAs: [GITHUB, FREELAS, INSTAGRAM, LINKEDIN],
-    worksFor: { "@type": "Organization", name: "Autark", url: SITE_URL },
+    worksFor: { "@id": `${SITE_URL}/#autark` },
   },
   {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${SITE_URL}/#autark`,
     name: "Autark",
     url: SITE_URL,
     description:
@@ -52,7 +55,7 @@ export const jsonLdHome = [
     email: EMAIL,
     address: { "@type": "PostalAddress", addressLocality: "Lorena", addressRegion: "SP", addressCountry: "BR" },
     areaServed: AREA_ATENDIDA,
-    founder: { "@type": "Person", name: "Alisson Santos" },
+    founder: { "@id": `${SITE_URL}/#alisson` },
     sameAs: [INSTAGRAM, GITHUB, FREELAS],
   },
   {
@@ -61,6 +64,7 @@ export const jsonLdHome = [
     url: SITE_URL,
     name: "Autark",
     inLanguage: "pt-BR",
+    publisher: { "@id": `${SITE_URL}/#autark` },
   },
   {
     "@context": "https://schema.org",
@@ -83,6 +87,7 @@ export const jsonLdHome = [
 /** Quem publica as notas: a mesma Autark do JSON-LD da home. */
 export const PUBLISHER = {
   "@type": "Organization",
+  "@id": `${SITE_URL}/#autark`,
   name: "Autark",
   url: SITE_URL,
   logo: `${SITE_URL}/marca/icon-512.png`,
@@ -91,8 +96,12 @@ export const PUBLISHER = {
 
 export const AUTHOR = {
   "@type": "Person",
+  "@id": `${SITE_URL}/#alisson`,
   name: "Alisson Santos",
   url: SITE_URL,
   jobTitle: "Desenvolvedor full-stack, automação e IA",
   sameAs: [GITHUB, FREELAS, INSTAGRAM, LINKEDIN],
 };
+
+/** Texto pronto para <script type="application/ld+json">: um "<" vindo de uma nota não fecha a tag. */
+export const ldTexto = (dados: unknown) => JSON.stringify(dados).replace(/</g, "\\u003c");

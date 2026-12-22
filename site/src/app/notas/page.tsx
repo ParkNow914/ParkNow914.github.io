@@ -6,7 +6,7 @@ import { Enhance } from "@/components/Enhance";
 import { Icon } from "@/components/Icon";
 import { notas } from "@/lib/notas";
 import { SITE_URL } from "@/content/site";
-import { AUTHOR, PUBLISHER } from "@/content/jsonld";
+import { AUTHOR, PUBLISHER, ldTexto } from "@/content/jsonld";
 
 const descricao =
   "Notas de campo da Autark: problemas reais de atendimento, delivery e agenda no WhatsApp, e como sistemas com IA resolvem, com número conferido.";
@@ -72,7 +72,7 @@ export default function NotasPage() {
       </main>
       <Colophon capa="/#capa" />
       <Enhance />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldTexto(jsonLd) }} />
     </>
   );
 }

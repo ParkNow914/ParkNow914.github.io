@@ -35,6 +35,12 @@ async function settle(page, max = 6000) {
   }
 }
 
+// "Rede quieta" não quer dizer que a página já ligou: em máquina ocupada (o CI)
+// o React assume depois. Espera a condição e, se ela não vier, quem reprova é o check.
+const ate = (page, fn, arg = null) => page.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
+const comOrigem = (m) =>
+  [...document.querySelectorAll('a[href*="wa.me"]:not([data-no-origin])')].every((a) => decodeURIComponent(a.href).includes(m));
+
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 // 1. Estrutura, SEO e erros de console (desktop)
@@ -106,6 +112,20 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const opened = decodeURIComponent((await page.evaluate(() => window.__opened[0])) || "");
   check("ordem de serviço monta a mensagem do WhatsApp", opened.includes("Sou Marina") && opened.includes("salão em Lorena") && opened.includes("agenda no WhatsApp"));
 
+  // O botão que fecha a venda precisa continuar legível com o mouse em cima dele.
+  await page.locator(".os .btn").hover();
+  await page.waitForTimeout(400);
+  const contraste = await page.locator(".os .btn").evaluate((el) => {
+    const luz = (c) => {
+      const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const st = getComputedStyle(el);
+    const [a, b] = [luz(st.color), luz(st.backgroundColor)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  });
+  check("botão Enviar legível com o mouse em cima", contraste >= 4.5, `contraste ${contraste.toFixed(2)}`);
+
   // Índice (TOC): abre, fecha com Esc e devolve o foco
   await page.locator(".rh__index").click();
   const tocOpen = await page.locator("#indice").isVisible();
@@ -113,16 +133,6 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const tocClosed = !(await page.locator("#indice").isVisible());
   const focusBack = await page.evaluate(() => document.activeElement?.classList.contains("rh__index"));
   check("índice abre, fecha com Esc e devolve o foco", tocOpen && tocClosed && focusBack);
-
-  // Montagem da Fig. 1: o 3D liga na interação e a montagem acompanha o scroll
-  await page.mouse.move(700, 400);
-  await page.waitForFunction(() => document.documentElement.classList.contains("fig-ready"), null, { timeout: 30000 }).catch(() => {});
-  check("3D carrega na primeira interação", await page.evaluate(() => document.documentElement.classList.contains("fig-ready")));
-  await page.evaluate(() => document.querySelector('[data-step="5"]').scrollIntoView({ block: "center" }));
-  await settle(page);
-  await page.waitForFunction(() => document.querySelector(".fig--main")?.getAttribute("data-fig") === "running", null, { timeout: 8000 }).catch(() => {});
-  const figState = await page.locator(".fig--main").getAttribute("data-fig");
-  check("montagem chega a OPERANDO no último passo", figState === "running", figState);
 
   // Imagens: todo arquivo carregou
   await page.evaluate(async () => {
@@ -136,11 +146,128 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   await ctx.close();
 }
 
+// 1b. Fig. 1: qualidade conforme a placa, versão 2D, placa perdida e celular.
+// Aqui a placa é simulada por software, então o 3D é pedido por ?grafico=.
+{
+  const figura = async (query, opt = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opt });
+    const page = await ctx.newPage();
+    const pedidos = [];
+    page.on("request", (r) => pedidos.push(r.url()));
+    await page.addInitScript(() => {
+      window.__desenhos = 0;
+      for (const n of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
+        const f = WebGL2RenderingContext.prototype[n];
+        WebGL2RenderingContext.prototype[n] = function (...a) {
+          window.__desenhos++;
+          return f.apply(this, a);
+        };
+      }
+    });
+    await page.goto(`${URL}${query}`, { waitUntil: "networkidle" });
+    const antes = pedidos.length;
+    await page.mouse.move(700, 400);
+    await page.mouse.move(705, 400);
+    await page
+      .waitForFunction(() => document.documentElement.classList.contains("fig-ready") || document.documentElement.dataset.gfx === "seguro", null, { timeout: 45000 })
+      .catch(() => {});
+    return { ctx, page, antes, pedidos };
+  };
+  const ultimoPasso = async (page) => {
+    await page.evaluate(() => document.querySelector('[data-step="5"]').scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector(".fig--main")?.getAttribute("data-fig") === "running", null, { timeout: 15000 }).catch(() => {});
+    return page.locator(".fig--main").getAttribute("data-fig");
+  };
+  const opacidade = (page, sel) => page.locator(sel).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  await Promise.all([
+    (async () => {
+      const { ctx, page, antes, pedidos } = await figura("");
+      const js = pedidos.slice(antes).filter((u) => u.endsWith(".js"));
+      check("sem placa de vídeo: versão 2D, sem baixar o motor 3D", (await page.evaluate(() => document.documentElement.dataset.gfx)) === "seguro" && js.length === 0, js.join(" "));
+      const fig = await ultimoPasso(page);
+      await ate(page, () => document.querySelector(".fig--main .fig__still")?.naturalWidth > 0);
+      await page.waitForTimeout(700);
+      const foto = await page.locator(".fig--main .fig__still").evaluate((i) => i.naturalWidth);
+      check("versão 2D: a foto da peça montada aparece no último passo", fig === "running" && foto > 0 && (await opacidade(page, ".fig--main .fig__still")) > 0.9, `${fig} ${foto}px`);
+      await ctx.close();
+    })(),
+    (async () => {
+      const { ctx, page } = await figura("?grafico=economia");
+      check("3D carrega na primeira interação", await page.evaluate(() => document.documentElement.classList.contains("fig-ready")));
+      // As anotações são SVG por cima do canvas: sem elas a figura perde a leitura.
+      const anotado = (sel) => page.waitForFunction((s) => [...document.querySelectorAll(s)].filter((g) => Number(g.getAttribute("opacity")) > 0.9).length, sel, { timeout: 15000 }).then((h) => h.jsonValue(), () => 0);
+      await page.waitForFunction(() => [...document.querySelectorAll(".fig-overlay > g:has(> .fig-balloon)")].every((g) => Number(g.getAttribute("opacity")) > 0.9), null, { timeout: 15000 }).catch(() => {});
+      const baloes = await anotado(".fig-overlay > g:has(> .fig-balloon)");
+      await page.mouse.move(1080, 400);
+      check("capa com os 9 balões e a lente de detalhe", baloes === 9 && (await anotado(".fig-lente")) === 1, `${baloes} balões`);
+      const troca = page.locator(".fig--main .fig__troca");
+      await troca.click();
+      check("botão troca desenho por peça real", (await troca.textContent()) === "Ver o desenho", await troca.textContent());
+      const fig = await ultimoPasso(page);
+      check("montagem chega a OPERANDO no último passo", fig === "running" && (await anotado(".fig-overlay > g:has(.fig-tag)")) === 1, fig);
+      // Parada, a cena não desenha: é a bateria do visitante.
+      // Placa emulada demora a assentar: vale o primeiro segundo inteiro sem desenho.
+      let gasto = -1;
+      for (let i = 0; i < 20 && gasto !== 0; i++) {
+        const n0 = await page.evaluate(() => window.__desenhos);
+        await page.waitForTimeout(1000);
+        gasto = (await page.evaluate(() => window.__desenhos)) - n0;
+      }
+      check("cena parada não gasta placa de vídeo", gasto === 0, `${gasto} chamadas em 1 s`);
+      await page.evaluate(() => document.querySelector(".fig-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+      await page.waitForTimeout(700);
+      const visivel = Math.max(await opacidade(page, ".fig--main .fig__poster"), await opacidade(page, ".fig--main .fig__still").catch(() => 0));
+      check("placa perdida no meio da visita: a figura 2D assume", visivel > 0.9, `opacidade ${visivel}`);
+      await ctx.close();
+    })(),
+    (async () => {
+      const ruins = [];
+      for (const [width, height] of [[360, 740], [768, 1024]]) {
+        const { ctx, page } = await figura("", { viewport: { width, height } });
+        for (const passo of [1, 2, 4]) {
+          // O texto do passo cruza a figura presa: ele tem de passar por baixo.
+          const por = await page.evaluate((n) => {
+            const t = document.querySelector(`[data-step="${n}"] .step__title`);
+            const f = document.querySelector(".fig--main").getBoundingClientRect();
+            window.scrollBy({ top: t.getBoundingClientRect().top - (f.height * 0.5 + 56), behavior: "instant" });
+            const r = t.getBoundingClientRect();
+            const fig = document.querySelector(".fig--main");
+            fig.style.pointerEvents = "auto";
+            const el = document.elementFromPoint(r.left + 20, r.top + 12);
+            fig.style.pointerEvents = "";
+            return Boolean(el?.closest(".fig--main"));
+          }, passo);
+          if (!por) ruins.push(`${width}px passo ${passo + 1}`);
+        }
+        await ctx.close();
+      }
+      check("celular e tablet: o texto dos passos passa por baixo da figura", ruins.length === 0, ruins.join(", "));
+    })(),
+    (async () => {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      await page.goto(URL, { waitUntil: "load" });
+      const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+      const scripts = csp.split(";").find((d) => d.trim().startsWith("script-src")) || "";
+      const rodou = await page.evaluate(() => {
+        const s = document.createElement("script");
+        s.textContent = "window.__invadiu = 1";
+        document.body.append(s);
+        return Boolean(window.__invadiu);
+      });
+      check("CSP barra script injetado na página", !scripts.includes("unsafe-inline") && scripts.includes("sha256-") && !rodou);
+      await ctx.close();
+    })(),
+  ]);
+}
+
 // 2. Origem da conversa: UTM carimbada nos links do WhatsApp
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${URL}?utm_source=instagram&utm_medium=bio`, { waitUntil: "networkidle" });
+  await ate(page, comOrigem, "[instagram/bio]");
   const hrefs = await page.$$eval('a[href*="wa.me"]:not([data-no-origin])', (as) => as.map((a) => decodeURIComponent(a.href)));
   check("todo link de WhatsApp carrega a origem", hrefs.length > 5 && hrefs.every((h) => h.includes("[instagram/bio]")), `${hrefs.length} links`);
   // Outra visita (aba nova): a origem da anterior não pode vazar para ela.
@@ -212,7 +339,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const tipos = ld.flat().map((x) => x["@type"]).sort().join(",");
   check("nota tem um h1 e JSON-LD de artigo com trilha", h1 === 1 && tipos === "BlogPosting,BreadcrumbList", tipos);
   const titulo = (await page.locator("h1").textContent()).trim();
-  const cta = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const cta = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("CTA da nota leva o título dela para o WhatsApp", cta.includes(titulo));
   const og = await page.locator('meta[property="og:image"]').getAttribute("content");
   const canon = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -220,14 +347,16 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   check("nota tem canonical e imagem de compartilhamento própria", ogOk && canon.endsWith(links[0]), `${canon}`);
 
   await page.goto(`${abs(links[0].slice(1))}?utm_source=instagram&utm_medium=bio`, { waitUntil: "networkidle" });
+  await ate(page, comOrigem, "[instagram/bio]");
   const zap = decodeURIComponent((await page.locator(".partilha__zap").getAttribute("href")) || "");
-  const ctaUtm = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const ctaUtm = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem vai para a conversa com a Autark, não para o link de mandar a um amigo", ctaUtm.includes("[instagram/bio]") && !zap.includes("["));
 
   // A origem de entrada acompanha a visita: entra pela home com UTM, abre uma nota.
   await page.goto(`${URL}?utm_source=linkedin&utm_medium=post`, { waitUntil: "networkidle" });
   await page.goto(abs(links[1].slice(1)), { waitUntil: "networkidle" });
-  const ctaDepois = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  await ate(page, comOrigem, "[linkedin/post]");
+  const ctaDepois = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("origem da entrada segue na nota aberta depois", ctaDepois.includes("[linkedin/post]"));
 
   const feed = await (await page.request.get(abs("notas/feed.xml"))).text();
@@ -269,7 +398,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   const h1 = (await page.locator("h1").textContent()).trim();
   const tipos = await tiposLd();
   check("página do sistema tem h1 e JSON-LD com trilha", h1 === "Bia" && tipos === "BreadcrumbList,CreativeWork", `${h1} ${tipos}`);
-  const cta = decodeURIComponent((await page.locator(".nota__cta a").getAttribute("href")) || "");
+  const cta = decodeURIComponent((await page.locator(".nota__cta a.btn").getAttribute("href")) || "");
   check("CTA do sistema leva o nome dele para o WhatsApp", cta.includes("Bia"));
   check("página do sistema lista as notas sobre ele", (await page.locator(".bloco .notas__item").count()) > 0);
   const og = await page.locator('meta[property="og:image"]').getAttribute("content");
@@ -313,15 +442,15 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   await ctx.close();
 }
 
-// 4. Sem rolagem horizontal em 7 larguras
-for (const w of [320, 360, 390, 414, 768, 1024, 1440]) {
+// 4. Sem rolagem horizontal em 8 larguras
+await Promise.all([320, 360, 390, 414, 768, 1024, 1440, 2560].map(async (w) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
   const sw = await page.evaluate(() => document.documentElement.scrollWidth);
   check(`sem rolagem horizontal em ${w}px`, sw <= w, `scrollWidth=${sw}`);
   await ctx.close();
-}
+}));
 {
   const largos = [];
   for (const w of [320, 390]) {
@@ -342,6 +471,7 @@ for (const w of [320, 360, 390, 414, 768, 1024, 1440]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
+  await ate(page, () => document.getElementById("stage")?.dataset.motion);
   const motion = await page.locator("#stage").getAttribute("data-motion");
   const toggle = await page.locator(".fig__motion").isVisible();
   check("movimento reduzido: montagem estática com botão para animar", motion === "static" && toggle, motion);

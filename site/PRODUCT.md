@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js com App Router e TypeScript, export estático publicado no GitHub Pages. O 3D usa Three.js via React Three Fiber; a rolagem é nativa. Estado conferido na fonte em 02/11/2026.
+Next.js com App Router e TypeScript, export estático publicado no GitHub Pages. O 3D usa Three.js direto (`src/components/machine/motor.ts`); a rolagem é nativa. Estado conferido na fonte em 22/12/2026.
 
 Contexto histórico da migração: o domínio `autarktech.com.br` hoje é servido pelo GitHub Pages (repo `ParkNow914/ParkNow914.github.io`), e outros repos publicam no mesmo domínio: `/lab/`, `/configurador-camadas/`, `/pdv-lio-demo/`, além das landings `/lp/agenda/`, `/lp/atendimento/`, `/lp/juridico/` e `/lp/delivery/`. Antes de apontar o domínio para a Vercel, essas rotas precisam continuar respondendo, seja por rewrite, por export estático no próprio Pages ou por migração.
 
