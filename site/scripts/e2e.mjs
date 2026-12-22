@@ -461,6 +461,8 @@ await Promise.all([320, 360, 390, 414, 768, 1024, 1440, 2560].map(async (w) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
+  // A rede quieta não garante que a página já ligou: espera o palco responder.
+  await page.waitForFunction(() => document.getElementById("stage")?.dataset.motion, null, { timeout: 8000 }).catch(() => {});
   const motion = await page.locator("#stage").getAttribute("data-motion");
   const toggle = await page.locator(".fig__motion").isVisible();
   check("movimento reduzido: montagem estática com botão para animar", motion === "static" && toggle, motion);
