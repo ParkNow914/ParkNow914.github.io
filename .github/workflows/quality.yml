@@ -42,6 +42,18 @@ jobs:
       - name: Conferir que todo arquivo referenciado existe
         run: python3 tools/check-assets.py
 
+  dependencias:
+    name: Vulnerabilidades nas dependências
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fica aqui, e não no Publicar: uma falha descoberta hoje numa biblioteca
+      # tem de avisar, mas não pode impedir a nota do dia de ir ao ar.
+      - name: npm audit (altas e críticas)
+        working-directory: site
+        run: npm audit --audit-level=high
+
   links:
     name: Links externos
     runs-on: ubuntu-latest
