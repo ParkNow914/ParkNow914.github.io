@@ -888,8 +888,14 @@ a {
   background: var(--papel);
   color: var(--verde);
 }
-.sec--signal :focus-visible {
+.sec--signal :focus-visible,
+.nota__cta :focus-visible,
+.colophon :focus-visible {
   outline-color: var(--papel);
+}
+/* A ordem de serviço é papel dentro da prancha verde: o contorno volta a grafite. */
+.sec--signal .os :focus-visible {
+  outline-color: var(--grafite);
 }
 .assist__promises li {
   font-family: var(--f-display);
@@ -1539,6 +1545,9 @@ body:has(main:is(.notas-pag, .nota-pag, .sis, .juridico, .nf)) {
   background: transparent;
   border: var(--traco) solid var(--grafite);
   outline: 0;
+}
+.lab:focus-visible {
+  outline: 2px solid var(--grafite);
 }
 @media (hover: hover) and (pointer: fine) {
   .lab:hover {

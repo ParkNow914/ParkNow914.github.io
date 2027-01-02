@@ -5,7 +5,17 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { detectarNivel, economizarDados, type Nivel } from "./perfil";
 
-const MachineLayer = dynamic(() => import("./MachineLayer"), { ssr: false });
+// Se o arquivo do 3D não chegar (rede caiu, ou saiu versão nova com a aba
+// aberta), a figura segue em 2D. Sem esta captura o erro subia até a raiz e o
+// site inteiro dava lugar à tela de erro do framework, em inglês.
+const MachineLayer = dynamic(
+  () =>
+    import("./MachineLayer").catch((erro) => {
+      console.warn("O 3D da Fig. 1 não baixou, fica a versão desenhada.", erro);
+      return { default: SemMotor };
+    }),
+  { ssr: false },
+);
 const LARGO = "(min-width: 961px)";
 
 // O 3D chega depois do conteúdo. Até lá, a moldura mostra o pôster da vista
@@ -71,6 +81,14 @@ export function MachineMount() {
   if (nivel === "seguro") return <Retrato />;
   const alvo = largo ? document.querySelector<HTMLElement>(".fig--main") : null;
   return <MachineLayer key={`${vez}-${largo}`} nivel={nivel} alvo={alvo} aoPerder={aoPerder} />;
+}
+
+/** No lugar do motor que não baixou: a mesma versão 2D de quem não tem placa. */
+function SemMotor() {
+  useEffect(() => {
+    document.documentElement.dataset.gfx = "seguro";
+  }, []);
+  return <Retrato />;
 }
 
 /** A versão 2D: a foto da peça montada, renderizada pela própria cena (scripts/cerebro-real.mjs). */

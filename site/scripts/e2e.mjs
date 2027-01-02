@@ -7,6 +7,7 @@
 // funcionando sem hidratação, montagem da Fig. 1, WhatsApp com origem e sem JS.
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
+import { regressoes } from "./regressoes.mjs";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const URL = args[0] || "http://localhost:3100/";
@@ -477,6 +478,9 @@ await Promise.all([320, 360, 390, 414, 768, 1024, 1440, 2560].map(async (w) => {
   check("movimento reduzido: montagem estática com botão para animar", motion === "static" && toggle, motion);
   await ctx.close();
 }
+
+// 6. Falhas que já foram ao ar: 3D que não baixa, foco invisível, origem perdida
+await regressoes({ browser, url: URL, check, landings: LANDINGS });
 
 await browser.close();
 const passed = results.filter((r) => r.ok).length;

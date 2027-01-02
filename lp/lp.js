@@ -19,13 +19,19 @@
   // ---------- de qual anuncio a pessoa veio ----------
   // Sem isto, todo lead chega identico no WhatsApp e nao da pra saber qual
   // criativo pagou por ele. Com isto, a origem vem escrita na mensagem.
+  // A marca fica guardada na aba com a mesma chave e a mesma ordem do site
+  // (site/src/lib/origin.ts), para valer tambem nas paginas seguintes.
+  var ORIGEM = "autark-origem";
   function origem() {
     try {
       var q = new URLSearchParams(location.search);
-      var partes = ["utm_source", "utm_campaign", "utm_content"]
+      var partes = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
         .map(function (k) { return q.get(k); })
         .filter(Boolean);
-      return partes.length ? "\n\n[" + partes.join("/") + "]" : "";
+      if (!partes.length) return sessionStorage.getItem(ORIGEM) || "";
+      var marca = "\n\n[" + partes.join("/") + "]";
+      try { sessionStorage.setItem(ORIGEM, marca); } catch (e) { /* modo privado */ }
+      return marca;
     } catch (e) { return ""; }
   }
 
@@ -35,6 +41,14 @@
     var a = document.getElementById(id);
     if (a) a.href = href;
   });
+
+  // "Ver o preco" se identifica como lp/<pagina>. Quem veio de anuncio ja tem
+  // origem, e ela vale mais: o link leva a busca do anuncio no lugar da dele.
+  if (origem()) {
+    document.querySelectorAll('a[href*="utm_source=lp"]').forEach(function (a) {
+      a.search = location.search;
+    });
+  }
 
   // ---------- consentimento ----------
   function carregarPixel() {
