@@ -2,6 +2,7 @@
 // do WhatsApp. Assim a conversa que veio da bio do Instagram chega marcada como
 // [instagram/bio], e quem entrou direto manda a mensagem limpa.
 
+// A mesma chave e a mesma ordem de lp/lp.js: a visita passa de um para o outro.
 const CHAVE = "autark-origem";
 
 // A origem de entrada vale para a visita inteira: quem chega pela bio na home,
@@ -12,7 +13,7 @@ export function origem(): string {
   if (typeof window === "undefined") return "";
   try {
     const q = new URLSearchParams(window.location.search);
-    const parts = ["utm_source", "utm_medium", "utm_campaign"].map((k) => q.get(k)).filter(Boolean);
+    const parts = ["utm_source", "utm_medium", "utm_campaign", "utm_content"].map((k) => q.get(k)).filter(Boolean);
     if (parts.length) {
       const mark = `\n\n[${parts.join("/")}]`;
       try {
